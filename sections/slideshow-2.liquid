@@ -1,0 +1,816 @@
+{% liquid
+  assign section_id = section.id
+  assign blocks = section.blocks
+  assign autoplay = section.settings.autoplay
+%}
+
+<script src="{{ 'slideshow-2.js' | asset_url }}" defer></script>
+{{ 'slideshow-2.css' | asset_url | stylesheet_tag }}
+
+<div class="slideshow-2__container" data-autoplay="{{ autoplay }}">
+  <div class="blaze-slider" id="SlideshowBlaze-{{ section_id }}">
+    <div class="blaze-container">
+      {% if blocks.size > 1 %}
+        <button class="blaze-prev" aria-label="Previous Slide">
+          <svg
+            width="6px"
+            height="11px"
+            viewBox="0 0 13 22"
+            fill="none"
+            xmlns="http://www.w3.org/2000/svg"
+            class="shelf-arrow-left"
+          >
+            <path d="M12 21L2 11L12 1.00458" stroke="black" stroke-width="2" stroke-miterlimit="10"></path>
+          </svg>
+        </button>
+      {% endif %}
+      <div class="blaze-track-container">
+        <div class="blaze-track">
+          {% for block in blocks %}
+            {% liquid
+              assign block_id = block.id
+              assign blcksett = block.settings
+              assign image_desktop = blcksett.image_desktop
+              assign image_mobile = blcksett.image_mobile
+              assign video_desktop = blcksett.video_desktop
+              assign video_mobile = blcksett.video_mobile
+
+              assign image_alt = blcksett.image_alt
+              assign title = blcksett.title
+              assign emphasized_text = blcksett.emphasized_text
+              assign description = blcksett.description
+              assign button_label = blcksett.button_label
+              assign button_link = blcksett.button_link
+            %}
+            <div
+              class="blaze-slide slideshow-2__slide slideshow-2__slide--{{ block_id }}"
+              {{ block.shopify_attributes }}
+            >
+              {% render 'variables-slide-2', block: block %}
+
+              {% if block.type == 'image' %}
+                {%- if image_desktop != blank -%}
+                  <img
+                    src="{{ image_desktop | img_url: '1800x' }}"
+                    alt="{{ image_alt | escape }}"
+                    class="slideshow-2__image slideshow-2__image--desktop"
+                    width="auto"
+                    height="auto"
+                    {% if forloop.first %}
+                      loading="eager"
+                      fetchpriority="high"
+                    {% else %}
+                      loading="lazy"
+                    {% endif %}
+                  >
+                  {%- if image_mobile != blank -%}
+                    <img
+                      src="{{ image_mobile | img_url: '1800x' }}"
+                      alt="{{ image_alt | escape }}"
+                      class="slideshow-2__image slideshow-2__image--mobile"
+                      width="auto"
+                      height="auto"
+                      {% if forloop.first %}
+                        loading="eager"
+                        fetchpriority="high"
+                      {% else %}
+                        loading="lazy"
+                      {% endif %}
+                    >
+                  {%- endif -%}
+                {%- endif -%}
+              {% elsif block.type == 'video' %}
+                {% if video_desktop != blank %}
+                  <video
+                    autoplay
+                    loop
+                    muted
+                    playsinline
+                    class="slideshow-2__video slideshow-2__video--desktop"
+                  >
+                    <source src="{{ video_desktop.sources[1].url }}" type="video/mp4">
+                  </video>
+                {% endif %}
+                {% if video_mobile != blank %}
+                  <video
+                    autoplay
+                    loop
+                    muted
+                    playsinline
+                    class="slideshow-2__video slideshow-2__video--mobile"
+                  >
+                    <source src="{{ video_mobile.sources[1].url }}" type="video/mp4">
+                  </video>
+                {% endif %}
+              {% endif %}
+
+              <div class="slideshow-2__caption">
+                {% if title != blank %}
+                  <h2 class="slideshow-2__title">{{ title }}</h2>
+                {% endif %}
+                {% if emphasized_text != blank %}
+                  <p class="slideshow-2__emphasized-text">{{ emphasized_text }}</p>
+                {% endif %}
+                {% if description != blank %}
+                  <span class="slideshow-2__description">{{ description }}</span>
+                {% endif %}
+                {% if button_label != blank and button_link != blank %}
+                  <a href="{{ button_link }}" class="btn">
+                    {{ button_label }}
+                  </a>
+                {% endif %}
+              </div>
+            </div>
+          {% endfor %}
+        </div>
+      </div>
+      {% if blocks.size > 1 %}
+        <button class="blaze-next" aria-label="Next Slide">
+          <svg
+            width="6px"
+            height="11px"
+            viewBox="0 0 13 22"
+            fill="none"
+            xmlns="http://www.w3.org/2000/svg"
+            class="shelf-arrow-left"
+          >
+            <path d="M12 21L2 11L12 1.00458" stroke="black" stroke-width="2" stroke-miterlimit="10"></path>
+          </svg>
+        </button>
+      {% endif %}
+      <div class="blaze-pagination"></div>
+    </div>
+  </div>
+</div>
+
+{% schema %}
+{
+  "name": "Slideshow 2",
+  "settings": [
+    {
+      "type": "checkbox",
+      "id": "autoplay",
+      "label": "Autoplay",
+      "default": true
+    }
+  ],
+  "blocks": [
+    {
+      "type": "image",
+      "name": "Image",
+      "settings": [
+        {
+          "type": "header",
+          "content": "Imagem | Configurações"
+        },
+        {
+          "type": "image_picker",
+          "id": "image_desktop",
+          "label": "Desktop | Imagem"
+        },
+        {
+          "type": "image_picker",
+          "id": "image_mobile",
+          "label": "Mobile | Imagem"
+        },
+        {
+          "type": "text",
+          "id": "image_alt",
+          "label": "Texto Alternativo"
+        },
+        {
+          "type": "header",
+          "content": "Título | Configurações"
+        },
+        {
+          "type": "text",
+          "id": "title",
+          "label": "Texto"
+        },
+        {
+          "type": "color",
+          "id": "title_color",
+          "label": "Cor",
+          "default": "#fff",
+          "visible_if": "{{ block.settings.title != blank }}"
+        },
+        {
+          "type": "range",
+          "id": "title_desktop_size",
+          "label": "Desktop | Tamanho da Fonte",
+          "default": 1.6,
+          "step": 0.1,
+          "min": 0,
+          "max": 10,
+          "unit": "rem",
+          "visible_if": "{{ block.settings.title != blank }}"
+        },
+        {
+          "type": "range",
+          "id": "title_mobile_size",
+          "label": "Mobile | Tamanho da Fonte",
+          "default": 1.2,
+          "step": 0.1,
+          "min": 0,
+          "max": 10,
+          "unit": "rem",
+          "visible_if": "{{ block.settings.title != blank }}"
+        },
+        {
+          "type": "header",
+          "content": "Descrição 1 | Configurações"
+        },
+        {
+          "type": "text",
+          "id": "emphasized_text",
+          "label": "Texto"
+        },
+        {
+          "type": "color",
+          "id": "emphasized_text_color",
+          "label": "Cor",
+          "default": "#fff"
+        },
+        {
+          "type": "range",
+          "id": "emphasized_text_desktop_size",
+          "label": "Desktop | Tamanho da Fonte",
+          "default": 1.2,
+          "step": 0.1,
+          "min": 0,
+          "max": 10,
+          "unit": "rem",
+          "visible_if": "{{ block.settings.emphasized_text != blank }}"
+        },
+        {
+          "type": "range",
+          "id": "emphasized_text_mobile_size",
+          "label": "Mobile | Tamanho da Fonte",
+          "default": 1.2,
+          "step": 0.1,
+          "min": 0,
+          "max": 10,
+          "unit": "rem",
+          "visible_if": "{{ block.settings.emphasized_text != blank }}"
+        },
+        {
+          "type": "header",
+          "content": "Descrição 2 | Configurações"
+        },
+        {
+          "type": "richtext",
+          "id": "description",
+          "label": "Texto"
+        },
+        {
+          "type": "range",
+          "id": "description_desktop_size",
+          "label": "Desktop | Tamanho da Fonte",
+          "default": 1.2,
+          "step": 0.1,
+          "min": 0,
+          "max": 10,
+          "unit": "rem",
+          "visible_if": "{{ block.settings.description != blank }}"
+        },
+        {
+          "type": "range",
+          "id": "description_mobile_size",
+          "label": "Mobile | Tamanho da Fonte",
+          "default": 1.2,
+          "step": 0.1,
+          "min": 0,
+          "max": 10,
+          "unit": "rem",
+          "visible_if": "{{ block.settings.description != blank }}"
+        },
+        {
+          "type": "color",
+          "id": "description_color",
+          "label": "Cor",
+          "default": "#fff"
+        },
+        {
+          "type": "header",
+          "content": "Botão | Configurações"
+        },
+        {
+          "type": "text",
+          "id": "button_label",
+          "label": "Texto"
+        },
+        {
+          "type": "range",
+          "id": "button_desktop_size",
+          "label": "Desktop | Tamanho da Fonte",
+          "default": 1.6,
+          "step": 0.1,
+          "min": 0,
+          "max": 10,
+          "unit": "rem",
+          "visible_if": "{{ block.settings.button_label != blank }}"
+        },
+        {
+          "type": "range",
+          "id": "button_mobile_size",
+          "label": "Mobile | Tamanho da Fonte",
+          "default": 1.2,
+          "step": 0.1,
+          "min": 0,
+          "max": 10,
+          "unit": "rem",
+          "visible_if": "{{ block.settings.button_label != blank }}"
+        },
+        {
+          "type": "color",
+          "id": "button_color",
+          "label": "Cor de Fundo",
+          "default": "#000",
+          "visible_if": "{{ block.settings.button_label != blank }}"
+        },
+        {
+          "type": "color",
+          "id": "button_text_color",
+          "label": "Cor do Texto",
+          "default": "#fff",
+          "visible_if": "{{ block.settings.button_label != blank }}"
+        },
+        {
+          "type": "color",
+          "id": "button_hover_color",
+          "label": "Cor de Fundo do Hover",
+          "default": "#fff",
+          "visible_if": "{{ block.settings.button_label != blank }}"
+        },
+        {
+          "type": "color",
+          "id": "button_hover_text_color",
+          "label": "Cor do Texto do Hover",
+          "default": "#000",
+          "visible_if": "{{ block.settings.button_label != blank }}"
+        },
+        {
+          "type": "url",
+          "id": "button_link",
+          "label": "Link do Botão",
+          "visible_if": "{{ block.settings.button_label != blank }}"
+        },
+        {
+          "type": "range",
+          "id": "button_margin_top",
+          "label": "Desktop | Margem Topo",
+          "default": 0,
+          "step": 0.1,
+          "min": 0,
+          "max": 10,
+          "unit": "rem",
+          "visible_if": "{{ block.settings.button_label != blank }}"
+        },
+        {
+          "type": "range",
+          "id": "button_margin_top_mobile",
+          "label": "Mobile | Margem Topo",
+          "default": 0,
+          "step": 0.1,
+          "min": 0,
+          "max": 10,
+          "unit": "rem",
+          "visible_if": "{{ block.settings.button_label != blank }}"
+        },
+        {
+          "type": "header",
+          "content": "Posição do Conteúdo | Configurações"
+        },
+        {
+          "type": "range",
+          "id": "content_position_vertical_desktop",
+          "label": "Desktop | Posição Vertical",
+          "default": 20,
+          "step": 1,
+          "min": 0,
+          "max": 100,
+          "unit": "%"
+        },
+        {
+          "type": "range",
+          "id": "content_position_vertical_mobile",
+          "label": "Mobile | Posição Vertical",
+          "default": 20,
+          "step": 1,
+          "min": 0,
+          "max": 100,
+          "unit": "%"
+        },
+        {
+          "type": "range",
+          "id": "content_position_horizontal_desktop",
+          "label": "Desktop | Posição Horizontal",
+          "default": 10,
+          "step": 1,
+          "min": 0,
+          "max": 100,
+          "unit": "%"
+        },
+        {
+          "type": "range",
+          "id": "content_position_horizontal_mobile",
+          "label": "Mobile | Posição Horizontal",
+          "default": 30,
+          "step": 1,
+          "min": 0,
+          "max": 100,
+          "unit": "%"
+        },
+        {
+          "type": "select",
+          "id": "content_alignment_desktop",
+          "label": "Desktop | Alinhamento",
+          "default": "center",
+          "options": [
+            {
+              "value": "flex-start",
+              "label": "Esquerda"
+            },
+            {
+              "value": "center",
+              "label": "Centro"
+            },
+            {
+              "value": "flex-end",
+              "label": "Direita"
+            }
+          ]
+        },
+        {
+          "type": "select",
+          "id": "content_alignment_mobile",
+          "label": "Mobile | Alinhamento",
+          "default": "center",
+          "options": [
+            {
+              "value": "flex-start",
+              "label": "Esquerda"
+            },
+            {
+              "value": "center",
+              "label": "Centro"
+            },
+            {
+              "value": "flex-end",
+              "label": "Direita"
+            }
+          ]
+        },
+        {
+          "type": "range",
+          "id": "content_gap_desktop",
+          "label": "Desktop | Espaçamento",
+          "default": 2,
+          "step": 0.1,
+          "min": 0,
+          "max": 10,
+          "unit": "rem"
+        },
+        {
+          "type": "range",
+          "id": "content_gap_mobile",
+          "label": "Mobile | Espaçamento",
+          "default": 2,
+          "step": 0.1,
+          "min": 0,
+          "max": 10,
+          "unit": "rem"
+        }
+      ]
+    },
+    {
+      "type": "video",
+      "name": "Video",
+      "settings": [
+        {
+          "type": "header",
+          "content": "Vídeo | Configurações"
+        },
+        {
+          "type": "video",
+          "id": "video_desktop",
+          "label": "Desktop | Vídeo"
+        },
+        {
+          "type": "video",
+          "id": "video_mobile",
+          "label": "Mobile | Vídeo"
+        },
+        {
+          "type": "header",
+          "content": "Título | Configurações"
+        },
+        {
+          "type": "text",
+          "id": "title",
+          "label": "Texto"
+        },
+        {
+          "type": "color",
+          "id": "title_color",
+          "label": "Cor",
+          "default": "#fff",
+          "visible_if": "{{ block.settings.title != blank }}"
+        },
+        {
+          "type": "range",
+          "id": "title_desktop_size",
+          "label": "Desktop | Tamanho da Fonte",
+          "default": 1.6,
+          "step": 0.1,
+          "min": 0,
+          "max": 10,
+          "unit": "rem",
+          "visible_if": "{{ block.settings.title != blank }}"
+        },
+        {
+          "type": "range",
+          "id": "title_mobile_size",
+          "label": "Mobile | Tamanho da Fonte",
+          "default": 1.2,
+          "step": 0.1,
+          "min": 0,
+          "max": 10,
+          "unit": "rem",
+          "visible_if": "{{ block.settings.title != blank }}"
+        },
+        {
+          "type": "header",
+          "content": "Descrição 1 | Configurações"
+        },
+        {
+          "type": "text",
+          "id": "emphasized_text",
+          "label": "Texto"
+        },
+        {
+          "type": "color",
+          "id": "emphasized_text_color",
+          "label": "Cor",
+          "default": "#fff"
+        },
+        {
+          "type": "range",
+          "id": "emphasized_text_desktop_size",
+          "label": "Desktop | Tamanho da Fonte",
+          "default": 1.2,
+          "step": 0.1,
+          "min": 0,
+          "max": 10,
+          "unit": "rem",
+          "visible_if": "{{ block.settings.emphasized_text != blank }}"
+        },
+        {
+          "type": "range",
+          "id": "emphasized_text_mobile_size",
+          "label": "Mobile | Tamanho da Fonte",
+          "default": 1.2,
+          "step": 0.1,
+          "min": 0,
+          "max": 10,
+          "unit": "rem",
+          "visible_if": "{{ block.settings.emphasized_text != blank }}"
+        },
+        {
+          "type": "header",
+          "content": "Descrição 2 | Configurações"
+        },
+        {
+          "type": "richtext",
+          "id": "description",
+          "label": "Texto"
+        },
+        {
+          "type": "range",
+          "id": "description_desktop_size",
+          "label": "Desktop | Tamanho da Fonte",
+          "default": 1.2,
+          "step": 0.1,
+          "min": 0,
+          "max": 10,
+          "unit": "rem",
+          "visible_if": "{{ block.settings.description != blank }}"
+        },
+        {
+          "type": "range",
+          "id": "description_mobile_size",
+          "label": "Mobile | Tamanho da Fonte",
+          "default": 1.2,
+          "step": 0.1,
+          "min": 0,
+          "max": 10,
+          "unit": "rem",
+          "visible_if": "{{ block.settings.description != blank }}"
+        },
+        {
+          "type": "color",
+          "id": "description_color",
+          "label": "Cor",
+          "default": "#fff"
+        },
+        {
+          "type": "header",
+          "content": "Botão | Configurações"
+        },
+        {
+          "type": "text",
+          "id": "button_label",
+          "label": "Texto"
+        },
+        {
+          "type": "range",
+          "id": "button_desktop_size",
+          "label": "Desktop | Tamanho da Fonte",
+          "default": 1.6,
+          "step": 0.1,
+          "min": 0,
+          "max": 10,
+          "unit": "rem",
+          "visible_if": "{{ block.settings.button_label != blank }}"
+        },
+        {
+          "type": "range",
+          "id": "button_mobile_size",
+          "label": "Mobile | Tamanho da Fonte",
+          "default": 1.2,
+          "step": 0.1,
+          "min": 0,
+          "max": 10,
+          "unit": "rem",
+          "visible_if": "{{ block.settings.button_label != blank }}"
+        },
+        {
+          "type": "color",
+          "id": "button_color",
+          "label": "Cor de Fundo",
+          "default": "#000",
+          "visible_if": "{{ block.settings.button_label != blank }}"
+        },
+        {
+          "type": "color",
+          "id": "button_text_color",
+          "label": "Cor do Texto",
+          "default": "#fff",
+          "visible_if": "{{ block.settings.button_label != blank }}"
+        },
+        {
+          "type": "color",
+          "id": "button_hover_color",
+          "label": "Cor de Fundo do Hover",
+          "default": "#fff",
+          "visible_if": "{{ block.settings.button_label != blank }}"
+        },
+        {
+          "type": "color",
+          "id": "button_hover_text_color",
+          "label": "Cor do Texto do Hover",
+          "default": "#000",
+          "visible_if": "{{ block.settings.button_label != blank }}"
+        },
+        {
+          "type": "url",
+          "id": "button_link",
+          "label": "Link do Botão",
+          "visible_if": "{{ block.settings.button_label != blank }}"
+        },
+        {
+          "type": "range",
+          "id": "button_margin_top",
+          "label": "Desktop | Margem Topo",
+          "default": 0,
+          "step": 0.1,
+          "min": 0,
+          "max": 10,
+          "unit": "rem",
+          "visible_if": "{{ block.settings.button_label != blank }}"
+        },
+        {
+          "type": "range",
+          "id": "button_margin_top_mobile",
+          "label": "Mobile | Margem Topo",
+          "default": 0,
+          "step": 0.1,
+          "min": 0,
+          "max": 10,
+          "unit": "rem",
+          "visible_if": "{{ block.settings.button_label != blank }}"
+        },
+        {
+          "type": "header",
+          "content": "Posição do Conteúdo | Configurações"
+        },
+        {
+          "type": "range",
+          "id": "content_position_vertical_desktop",
+          "label": "Desktop | Posição Vertical",
+          "default": 20,
+          "step": 1,
+          "min": 0,
+          "max": 100,
+          "unit": "%"
+        },
+        {
+          "type": "range",
+          "id": "content_position_vertical_mobile",
+          "label": "Mobile | Posição Vertical",
+          "default": 20,
+          "step": 1,
+          "min": 0,
+          "max": 100,
+          "unit": "%"
+        },
+        {
+          "type": "range",
+          "id": "content_position_horizontal_desktop",
+          "label": "Desktop | Posição Horizontal",
+          "default": 10,
+          "step": 1,
+          "min": 0,
+          "max": 100,
+          "unit": "%"
+        },
+        {
+          "type": "range",
+          "id": "content_position_horizontal_mobile",
+          "label": "Mobile | Posição Horizontal",
+          "default": 30,
+          "step": 1,
+          "min": 0,
+          "max": 100,
+          "unit": "%"
+        },
+        {
+          "type": "select",
+          "id": "content_alignment_desktop",
+          "label": "Desktop | Alinhamento",
+          "default": "center",
+          "options": [
+            {
+              "value": "flex-start",
+              "label": "Esquerda"
+            },
+            {
+              "value": "center",
+              "label": "Centro"
+            },
+            {
+              "value": "flex-end",
+              "label": "Direita"
+            }
+          ]
+        },
+        {
+          "type": "select",
+          "id": "content_alignment_mobile",
+          "label": "Mobile | Alinhamento",
+          "default": "center",
+          "options": [
+            {
+              "value": "flex-start",
+              "label": "Esquerda"
+            },
+            {
+              "value": "center",
+              "label": "Centro"
+            },
+            {
+              "value": "flex-end",
+              "label": "Direita"
+            }
+          ]
+        },
+        {
+          "type": "range",
+          "id": "content_gap_desktop",
+          "label": "Desktop | Espaçamento",
+          "default": 2,
+          "step": 0.1,
+          "min": 0,
+          "max": 10,
+          "unit": "rem"
+        },
+        {
+          "type": "range",
+          "id": "content_gap_mobile",
+          "label": "Mobile | Espaçamento",
+          "default": 2,
+          "step": 0.1,
+          "min": 0,
+          "max": 10,
+          "unit": "rem"
+        }
+      ]
+    }
+  ],
+  "presets": [
+    {
+      "name": "Slideshow 2"
+    }
+  ]
+}
+{% endschema %}

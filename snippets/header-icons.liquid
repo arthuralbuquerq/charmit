@@ -1,0 +1,93 @@
+{%- liquid
+  assign hide_icon_labels = true
+  if nav_position == 'below'
+    assign hide_icon_labels = false
+  endif
+-%}
+
+<div class="site-nav">
+  <div class="site-nav__icons">
+    <a
+      href="{{ routes.search_url }}"
+      class="site-nav__link site-nav__link--icon js-search-header{% if nav_position == 'below' %} medium-up--hide{% endif %} js-no-transition"
+    >
+      <svg aria-hidden="true" focusable="false" role="presentation" class="icon icon-search" viewBox="0 0 64 64">
+        <defs><style>.cls-1{fill:none;stroke:#000;stroke-miterlimit:10;stroke-width:2px}</style></defs><path class="cls-1" d="M47.16 28.58A18.58 18.58 0 1 1 28.58 10a18.58 18.58 0 0 1 18.58 18.58zM54 54L41.94 42"/>
+      </svg>
+      <span class="icon__fallback-text">{{ 'general.search.title' | t }}</span>
+    </a>
+
+    <a
+      href="/pages/wishlist"
+      class="site-nav__link site-nav__link--icon small--hide header-icon__wishlist"
+      title="Wishlist"
+    >
+      <svg width="20" height="18" viewBox="0 0 20.226 18.353" fill="none" xmlns="http://www.w3.org/2000/svg">
+        <path d="M9.401 2.66c.225.262.45.374.712.374.225 0 .487-.112.712-.375C11.873 1.461 13.222.9 14.608.9c2.846 0 4.72 1.91 4.72 4.832 0 1.798-.638 3.296-2.323 4.944l-6.78 6.742c-.037.037-.075.075-.112.075-.037 0-.075-.038-.112-.075l-6.78-6.742C1.536 9.027.9 7.529.9 5.73c0-2.884 1.91-4.832 4.72-4.832 1.423 0 2.771.562 3.782 1.76zm.675-.6C8.877.712 7.304 0 5.618 0 2.285 0 0 2.36 0 5.73c0 2.023.786 3.746 2.622 5.544l6.78 6.742c.224.225.449.337.711.337.262 0 .487-.112.712-.337l6.78-6.742c1.834-1.798 2.621-3.52 2.621-5.543C20.226 2.322 17.941 0 14.608 0c-1.648 0-3.222.712-4.458 2.06l-.037.038-.037-.038z"  fill="#27251F" />
+      </svg>
+    </a>
+
+    {%- if shop.customer_accounts_enabled -%}
+      <a class="site-nav__link site-nav__link--icon small--hide" href="{{ routes.account_url }}">
+        <svg
+          data-user-icon="true"
+          width="32"
+          height="32"
+          viewBox="0 0 32 32"
+          fill="none"
+          xmlns="http://www.w3.org/2000/svg"
+          aria-label="User Icon"
+        >
+          <path d="M26.1615 27.4789V24.9386C26.1615 23.5911 25.6263 22.2988 24.6734 21.346C23.7206 20.3932 22.4283 19.8579 21.0809 19.8579H10.9195C9.57201 19.8579 8.27972 20.3932 7.3269 21.346C6.37409 22.2988 5.83881 23.5911 5.83881 24.9386V27.4789" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"></path><path d="M15.9999 16.6824C18.8059 16.6824 21.0806 14.4077 21.0806 11.6017C21.0806 8.79576 18.8059 6.52106 15.9999 6.52106C13.1939 6.52106 10.9192 8.79576 10.9192 11.6017C10.9192 14.4077 13.1939 16.6824 15.9999 16.6824Z" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"></path>
+        </svg>
+      </a>
+    {%- endif -%}
+
+    <a
+      href="{{ routes.cart_url }}"
+      id="HeaderCartTrigger"
+      aria-controls="HeaderCart"
+      class="site-nav__link site-nav__link--icon js-no-transition"
+      data-icon="{{ settings.cart_icon }}"
+    >
+      <span class="cart-link">
+        <svg
+          width="32"
+          height="32"
+          viewBox="0 0 24 24"
+          fill="none"
+          xmlns="http://www.w3.org/2000/svg"
+        >
+          <g clip-path="url(#clip0_cart)">
+            <mask id="mask0_cart" style="mask-type:luminance" maskUnits="userSpaceOnUse" x="0" y="0" width="24" height="24">
+              <path d="M24 0H0V24H24V0Z" fill="white"/>
+            </mask>
+            <g mask="url(#mask0_cart)">
+              <path d="M5.33398 6H19.8679C20.4694 6 20.9348 6.52718 20.8602 7.12403L20.1102 13.124C20.0476 13.6245 19.6222 14 19.1179 14H16.5562H9.44509H8.00065" stroke="currentColor" stroke-width="0.8" stroke-linejoin="round"/>
+              <path d="M2 3.99969H4.23362C4.68578 3.99969 5.08169 4.3031 5.19924 4.73972L8.30076 16.2597C8.41831 16.6963 8.81422 16.9997 9.26638 16.9997H19" stroke="currentColor" stroke-width="0.8" stroke-linecap="round" stroke-linejoin="round"/>
+              <path d="M10 20.9997C10.5523 20.9997 11 20.552 11 19.9997C11 19.4474 10.5523 18.9997 10 18.9997C9.44772 18.9997 9 19.4474 9 19.9997C9 20.552 9.44772 20.9997 10 20.9997Z" stroke="currentColor" stroke-width="0.8" stroke-linejoin="round"/>
+              <path d="M17.5 20.9997C18.0523 20.9997 18.5 20.552 18.5 19.9997C18.5 19.4474 18.0523 18.9997 17.5 18.9997C16.9477 18.9997 16.5 19.4474 16.5 19.9997C16.5 20.552 16.9477 20.9997 17.5 20.9997Z" stroke="currentColor" stroke-width="0.8" stroke-linejoin="round"/>
+            </g>
+          </g>
+          <defs>
+            <clipPath id="clip0_cart">
+              <rect width="24" height="24" fill="white"/>
+            </clipPath>
+          </defs>
+        </svg>
+        <span class="cart-link__bubble{% if cart.item_count > 0 %} cart-link__bubble--visible{% endif %}">
+          <span class="cart-link__bubble-num">{{ cart.item_count }}</span>
+        </span>
+      </span>
+    </a>
+  </div>
+
+  <div class="site-nav__close-cart">
+    <button type="button" class="site-nav__link site-nav__link--icon js-close-header-cart">
+      <span>{{ 'general.accessibility.close' | t }}</span>
+      <svg aria-hidden="true" focusable="false" role="presentation" class="icon icon-close" viewBox="0 0 64 64">
+        <defs><style>.cls-1{fill:none;stroke:#000;stroke-miterlimit:10;stroke-width:2px}</style></defs><path class="cls-1" d="M19 17.61l27.12 27.13m0-27.13L19 44.74"/>
+      </svg>
+    </button>
+  </div>
+</div>

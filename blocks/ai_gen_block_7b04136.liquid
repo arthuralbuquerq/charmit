@@ -1,0 +1,379 @@
+{% doc %}
+  @prompt
+    Vamos criar uma announcement bar com carrossel, onde cada mensagem será configurada como um bloco de texto dentro da section.
+    
+    A navegação do carrossel terá:
+    
+    Um chevron à esquerda para ação de previous
+    
+    Um chevron à direita para ação de next
+    
+    Os botões prev e next devem ficar posicionados com aproximadamente 500px de distância entre eles, mantendo o texto centralizado entre os dois, garantindo um layout equilibrado e legível.
+{% enddoc %}
+{% assign ai_gen_id = block.id | replace: '_', '' | downcase %}
+
+{% style %}
+  .ai-announcement-carousel-{{ ai_gen_id }} {
+    display: block;
+    width: 100%;
+    background-color: {{ block.settings.background_color }};
+    color: {{ block.settings.text_color }};
+    padding: {{ block.settings.vertical_padding }}px 0;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .ai-announcement-carousel-container-{{ ai_gen_id }} {
+    max-width: 1200px;
+    margin: 0 auto;
+    position: relative;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 20px;
+  }
+
+  .ai-announcement-carousel-track-{{ ai_gen_id }} {
+    flex: 1;
+    max-width: 500px;
+    overflow: hidden;
+    position: relative;
+  }
+
+  .ai-announcement-carousel-slides-{{ ai_gen_id }} {
+    display: flex;
+    transition: transform 0.4s ease;
+  }
+
+  .ai-announcement-carousel-slide-{{ ai_gen_id }} {
+    min-width: 100%;
+    flex-shrink: 0;
+    text-align: center;
+    padding: 0 20px;
+  }
+
+  .ai-announcement-carousel-text-{{ ai_gen_id }} {
+    font-size: {{ block.settings.font_size }}px;
+    line-height: 1.4;
+    margin: 0;
+  }
+
+  .ai-announcement-carousel-nav-{{ ai_gen_id }} {
+    background: none;
+    border: none;
+    color: {{ block.settings.text_color }};
+    cursor: pointer;
+    padding: 8px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: opacity 0.2s ease;
+    flex-shrink: 0;
+  }
+
+  .ai-announcement-carousel-nav-{{ ai_gen_id }}:hover {
+    opacity: 0.7;
+  }
+
+  .ai-announcement-carousel-nav-{{ ai_gen_id }}:disabled {
+    opacity: 0.3;
+    cursor: not-allowed;
+  }
+
+  .ai-announcement-carousel-nav-{{ ai_gen_id }} svg {
+    width: {{ block.settings.arrow_size }}px;
+    height: {{ block.settings.arrow_size }}px;
+    stroke-width: 2px;
+  }
+
+  @media screen and (max-width: 749px) {
+    .ai-announcement-carousel-container-{{ ai_gen_id }} {
+      gap: 10px;
+    }
+
+    .ai-announcement-carousel-track-{{ ai_gen_id }} {
+      max-width: 100%;
+    }
+
+    .ai-announcement-carousel-text-{{ ai_gen_id }} {
+      font-size: {{ block.settings.font_size | times: 0.9 }}px;
+    }
+
+    .ai-announcement-carousel-nav-{{ ai_gen_id }} svg {
+      width: {{ block.settings.arrow_size | times: 0.8 }}px;
+      height: {{ block.settings.arrow_size | times: 0.8 }}px;
+    }
+  }
+{% endstyle %}
+
+<announcement-carousel-{{ ai_gen_id }}
+  class="ai-announcement-carousel-{{ ai_gen_id }}"
+  {{ block.shopify_attributes }}
+>
+  <div class="ai-announcement-carousel-container-{{ ai_gen_id }}">
+    <button
+      class="ai-announcement-carousel-nav-{{ ai_gen_id }} ai-announcement-carousel-prev-{{ ai_gen_id }}"
+      aria-label="Mensagem anterior"
+    >
+      <svg
+        xmlns="http://www.w3.org/2000/svg"
+        viewBox="0 0 24 24"
+        fill="none"
+        stroke="currentColor"
+        stroke-linecap="round"
+        stroke-linejoin="round"
+      >
+        <polyline points="15 18 9 12 15 6"></polyline>
+      </svg>
+    </button>
+
+    <div class="ai-announcement-carousel-track-{{ ai_gen_id }}">
+      <div class="ai-announcement-carousel-slides-{{ ai_gen_id }}">
+        {% if block.settings.message_1 != blank %}
+          <div class="ai-announcement-carousel-slide-{{ ai_gen_id }}">
+            <p class="ai-announcement-carousel-text-{{ ai_gen_id }}">
+              {{ block.settings.message_1 }}
+            </p>
+          </div>
+        {% endif %}
+        {% if block.settings.message_2 != blank %}
+          <div class="ai-announcement-carousel-slide-{{ ai_gen_id }}">
+            <p class="ai-announcement-carousel-text-{{ ai_gen_id }}">
+              {{ block.settings.message_2 }}
+            </p>
+          </div>
+        {% endif %}
+        {% if block.settings.message_3 != blank %}
+          <div class="ai-announcement-carousel-slide-{{ ai_gen_id }}">
+            <p class="ai-announcement-carousel-text-{{ ai_gen_id }}">
+              {{ block.settings.message_3 }}
+            </p>
+          </div>
+        {% endif %}
+        {% if block.settings.message_4 != blank %}
+          <div class="ai-announcement-carousel-slide-{{ ai_gen_id }}">
+            <p class="ai-announcement-carousel-text-{{ ai_gen_id }}">
+              {{ block.settings.message_4 }}
+            </p>
+          </div>
+        {% endif %}
+        {% if block.settings.message_5 != blank %}
+          <div class="ai-announcement-carousel-slide-{{ ai_gen_id }}">
+            <p class="ai-announcement-carousel-text-{{ ai_gen_id }}">
+              {{ block.settings.message_5 }}
+            </p>
+          </div>
+        {% endif %}
+      </div>
+    </div>
+
+    <button
+      class="ai-announcement-carousel-nav-{{ ai_gen_id }} ai-announcement-carousel-next-{{ ai_gen_id }}"
+      aria-label="Próxima mensagem"
+    >
+      <svg
+        xmlns="http://www.w3.org/2000/svg"
+        viewBox="0 0 24 24"
+        fill="none"
+        stroke="currentColor"
+        stroke-linecap="round"
+        stroke-linejoin="round"
+      >
+        <polyline points="9 18 15 12 9 6"></polyline>
+      </svg>
+    </button>
+  </div>
+</announcement-carousel-{{ ai_gen_id }}>
+
+<script>
+  (function() {
+    class AnnouncementCarousel{{ ai_gen_id }} extends HTMLElement {
+      constructor() {
+        super();
+        this.currentIndex = 0;
+        this.autoplayInterval = null;
+      }
+
+      connectedCallback() {
+        this.slidesContainer = this.querySelector('.ai-announcement-carousel-slides-{{ ai_gen_id }}');
+        this.slides = this.querySelectorAll('.ai-announcement-carousel-slide-{{ ai_gen_id }}');
+        this.prevButton = this.querySelector('.ai-announcement-carousel-prev-{{ ai_gen_id }}');
+        this.nextButton = this.querySelector('.ai-announcement-carousel-next-{{ ai_gen_id }}');
+        this.totalSlides = this.slides.length;
+
+        if (this.totalSlides <= 1) {
+          this.prevButton.style.display = 'none';
+          this.nextButton.style.display = 'none';
+          return;
+        }
+
+        this.setupEventListeners();
+        this.updateSlidePosition();
+        this.startAutoplay();
+      }
+
+      setupEventListeners() {
+        this.prevButton.addEventListener('click', () => this.goToPrevious());
+        this.nextButton.addEventListener('click', () => this.goToNext());
+
+        this.addEventListener('mouseenter', () => this.stopAutoplay());
+        this.addEventListener('mouseleave', () => this.startAutoplay());
+      }
+
+      goToPrevious() {
+        this.currentIndex = this.currentIndex > 0 ? this.currentIndex - 1 : this.totalSlides - 1;
+        this.updateSlidePosition();
+      }
+
+      goToNext() {
+        this.currentIndex = this.currentIndex < this.totalSlides - 1 ? this.currentIndex + 1 : 0;
+        this.updateSlidePosition();
+      }
+
+      updateSlidePosition() {
+        const offset = -this.currentIndex * 100;
+        this.slidesContainer.style.transform = 'translateX(' + offset + '%)';
+        this.updateButtonStates();
+      }
+
+      updateButtonStates() {
+        this.prevButton.disabled = false;
+        this.nextButton.disabled = false;
+      }
+
+      startAutoplay() {
+        {% if block.settings.autoplay %}
+          this.stopAutoplay();
+          this.autoplayInterval = setInterval(() => {
+            this.goToNext();
+          }, {{ block.settings.autoplay_speed }} * 1000);
+        {% endif %}
+      }
+
+      stopAutoplay() {
+        if (this.autoplayInterval) {
+          clearInterval(this.autoplayInterval);
+          this.autoplayInterval = null;
+        }
+      }
+
+      disconnectedCallback() {
+        this.stopAutoplay();
+      }
+    }
+
+    customElements.define('announcement-carousel-{{ ai_gen_id }}', AnnouncementCarousel{{ ai_gen_id }});
+  })();
+</script>
+
+{% schema %}
+{
+  "name": "Announcement carousel",
+  "tag": null,
+  "settings": [
+    {
+      "type": "header",
+      "content": "Mensagens"
+    },
+    {
+      "type": "text",
+      "id": "message_1",
+      "label": "Mensagem 1",
+      "default": "Frete grátis acima de R$ 199"
+    },
+    {
+      "type": "text",
+      "id": "message_2",
+      "label": "Mensagem 2",
+      "default": "10% OFF na primeira compra"
+    },
+    {
+      "type": "text",
+      "id": "message_3",
+      "label": "Mensagem 3",
+      "default": "Parcele em até 12x sem juros"
+    },
+    {
+      "type": "text",
+      "id": "message_4",
+      "label": "Mensagem 4"
+    },
+    {
+      "type": "text",
+      "id": "message_5",
+      "label": "Mensagem 5"
+    },
+    {
+      "type": "header",
+      "content": "Aparência"
+    },
+    {
+      "type": "color",
+      "id": "background_color",
+      "label": "Cor de fundo",
+      "default": "#000000"
+    },
+    {
+      "type": "color",
+      "id": "text_color",
+      "label": "Cor do texto",
+      "default": "#ffffff"
+    },
+    {
+      "type": "range",
+      "id": "font_size",
+      "min": 12,
+      "max": 24,
+      "step": 1,
+      "unit": "px",
+      "label": "Tamanho da fonte",
+      "default": 16
+    },
+    {
+      "type": "range",
+      "id": "vertical_padding",
+      "min": 8,
+      "max": 30,
+      "step": 2,
+      "unit": "px",
+      "label": "Espaçamento vertical",
+      "default": 12
+    },
+    {
+      "type": "range",
+      "id": "arrow_size",
+      "min": 16,
+      "max": 32,
+      "step": 2,
+      "unit": "px",
+      "label": "Tamanho das setas",
+      "default": 20
+    },
+    {
+      "type": "header",
+      "content": "Autoplay"
+    },
+    {
+      "type": "checkbox",
+      "id": "autoplay",
+      "label": "Ativar autoplay",
+      "default": true
+    },
+    {
+      "type": "range",
+      "id": "autoplay_speed",
+      "min": 2,
+      "max": 10,
+      "step": 1,
+      "unit": "s",
+      "label": "Velocidade do autoplay",
+      "default": 5
+    }
+  ],
+  "presets": [
+    {
+      "name": "Announcement carousel"
+    }
+  ]
+}
+{% endschema %}

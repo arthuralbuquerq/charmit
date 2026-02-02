@@ -1,0 +1,199 @@
+/*
+ * ------------------------------------------------------------
+ * IMPORTANT: The contents of this file are auto-generated.
+ *
+ * This file may be updated by the Shopify admin theme editor
+ * or related systems. Please exercise caution as any changes
+ * made to this file may be overwritten.
+ * ------------------------------------------------------------
+ */
+{
+  "sections": {
+    "main": {
+      "type": "main-page",
+      "disabled": true,
+      "settings": {}
+    },
+    "16534269265d874fc9": {
+      "type": "slideshow",
+      "blocks": {
+        "165342692646e498c1-0": {
+          "type": "hero",
+          "settings": {
+            "top_subheading": "",
+            "title": "<p>FORMAS DE PAGAMENTO</p>",
+            "title_size": 64,
+            "subheading": "",
+            "link": "",
+            "link_text": "",
+            "link_2": "",
+            "link_text_2": "",
+            "color_accent": "#ffffff",
+            "text_align": "vertical-bottom horizontal-left",
+            "image": "shopify://shop_images/WhatsApp_Image_2023-09-15_at_15.15.08.jpg",
+            "overlay_opacity": 20,
+            "focal_point": "center center"
+          }
+        }
+      },
+      "block_order": [
+        "165342692646e498c1-0"
+      ],
+      "settings": {
+        "full_width": true,
+        "desktop_size": -20,
+        "mobile_size": 0,
+        "style": "arrows",
+        "autoplay": false,
+        "autoplay_speed": 7
+      }
+    },
+    "1c90d7da-06b6-4736-b3ce-e97fc047355e": {
+      "type": "rich-text",
+      "blocks": {
+        "template--16726648422630__1c90d7da-06b6-4736-b3ce-e97fc047355e-16817718784df99ff2-0": {
+          "type": "heading",
+          "settings": {
+            "title": "FORMAS DE PAGAMENTO"
+          }
+        },
+        "template--16726648422630__1c90d7da-06b6-4736-b3ce-e97fc047355e-16817718784df99ff2-1": {
+          "type": "text",
+          "settings": {
+            "enlarge_text": true,
+            "text": "<p>Queremos que sua compra seja simples, rápida e segura! 💛Y</p><p>Confira abaixo as <strong>FORMAS DE PAGAMENTO</strong> disponíveis em nossa loja:</p><p>● Pagar é fácil…</p><p><strong>MAS</strong> atualmente aceitamos <strong>apenas PIX e cartão de crédito</strong>.</p><p>● PIX é instantâneo…</p><p><strong>MAS</strong> o pedido só é confirmado após a <strong>aprovação do pagamento</strong>, que pode levar alguns minutos dependendo do banco.</p><p>● Cartão de crédito é prático…</p><p><strong>MAS</strong> a aprovação está sujeita à análise da operadora e pode levar até algumas horas.</p><p>● Seu pedido é preparado com todo cuidado…</p><p><strong>MAS</strong> temos um prazo de separação e envio de até <strong>X dias úteis</strong>, garantindo que tudo chegue certinho até você.</p><p>● Parcelar ajuda bastante…</p><p><strong>MAS</strong> as condições de parcelamento disponíveis serão exibidas <strong>diretamente no checkout</strong>, de acordo com o valor da compra.</p><p>● Segurança é prioridade…</p><p><strong>MAS</strong> todos os pagamentos são processados em ambiente seguro, com tecnologia de criptografia para proteger seus dados.</p><p>● Transparência sempre…</p><p><strong>MAS</strong> não aceitamos pagamentos via boleto, transferência bancária, cheque ou depósito.</p><p>Trabalhamos com parceiros logísticos confiáveis para que seu pedido chegue <strong>dentro do prazo informado no checkout</strong>. 💛</p><p>Se tiver qualquer dúvida sobre pagamentos ou encontrar alguma dificuldade na finalização da compra, nosso atendimento está pronto para te ajudar! 💛</p>"
+          }
+        }
+      },
+      "block_order": [
+        "template--16726648422630__1c90d7da-06b6-4736-b3ce-e97fc047355e-16817718784df99ff2-0",
+        "template--16726648422630__1c90d7da-06b6-4736-b3ce-e97fc047355e-16817718784df99ff2-1"
+      ],
+      "settings": {
+        "align_text": "left",
+        "narrow_column": false,
+        "color_scheme": "none",
+        "divider": false
+      }
+    },
+    "1653427041e60c3bf2": {
+      "type": "text-and-image",
+      "disabled": true,
+      "settings": {
+        "image_width": 700,
+        "subtitle": "",
+        "title": "PRODUCT CARE",
+        "text": "<p><strong>Follow these PRODUCT CARE TIPS for your charms & accessories to live their best lives!</strong></p><p>● Getting new charms is SO exciting… </p><p>BUT gently unclasp from carding!  Ripping or tearing the products from the carding can cause clasp/link damage.</p><p>● We absolutely love a charm party…</p><p>BUT leave ample space between the charms when clasping onto accessories to avoid the charms from rubbing.</p><p>● We heart a little splish & splash fun…</p><p>BUT remove charms first!  DO NOT expose the products to water via hand-washing, baths, showers, and swimming or it will discolor.</p><p>● Pamper yourself…</p><p>BUT remove charms prior to applying body lotions, creams, sunscreens, perfumes, and hand sanitizers.</p><p>● Sparkle and shine on…</p><p>BUT DO NOT clean charms or accessories with any jewelry cleansers or chemicals intended for precious metal jewelry.</p><p>● Stay active…</p><p>BUT remove charms before engaging in sports, recess, or rigorous play/activities.</p><p>● Check your pockets…</p><p>FOR loose charms (and hopefully from some change) before doing laundry.</p><p><strong>We take pride in our mission, quality, design, and details!  It is important to note that CHARM IT! is costume jewelry and susceptible to damage and discoloration when exposed to the substances and activities noted above. </strong></p>",
+        "button_label": "",
+        "button_link": "",
+        "button_style": "primary",
+        "align_text": "left",
+        "layout": "left",
+        "color_scheme": "none",
+        "divider": false
+      }
+    },
+    "1664385852de7ac33d": {
+      "type": "featured-collections",
+      "blocks": {
+        "1664385852bd326454-0": {
+          "type": "collection",
+          "settings": {
+            "collection": "amigas",
+            "title": "",
+            "description": "",
+            "show_product_count": false,
+            "cta_text": "Ver coleção",
+            "cta_color": "#000000",
+            "badge_text": "",
+            "badge_type": "default"
+          }
+        },
+        "1664385852bd326454-1": {
+          "type": "collection",
+          "settings": {
+            "collection": "animal-lovers",
+            "title": "",
+            "description": "",
+            "show_product_count": false,
+            "cta_text": "Ver coleção",
+            "cta_color": "#000000",
+            "badge_text": "",
+            "badge_type": "default"
+          }
+        },
+        "1664385852bd326454-2": {
+          "type": "collection",
+          "settings": {
+            "collection": "jardim",
+            "title": "",
+            "description": "",
+            "show_product_count": false,
+            "cta_text": "Ver coleção",
+            "cta_color": "#000000",
+            "badge_text": "",
+            "badge_type": "default"
+          }
+        },
+        "1664385852bd326454-3": {
+          "type": "collection",
+          "settings": {
+            "collection": "todos-os-acessorios",
+            "title": "",
+            "description": "",
+            "show_product_count": false,
+            "cta_text": "Ver coleção",
+            "cta_color": "#000000",
+            "badge_text": "",
+            "badge_type": "default"
+          }
+        },
+        "1664385852bd326454-4": {
+          "type": "collection",
+          "settings": {
+            "collection": "esportes",
+            "title": "",
+            "description": "",
+            "show_product_count": false,
+            "cta_text": "Ver coleção",
+            "cta_color": "#000000",
+            "badge_text": "",
+            "badge_type": "default"
+          }
+        },
+        "1664385852bd326454-5": {
+          "type": "collection",
+          "settings": {
+            "collection": "celebracao",
+            "title": "",
+            "description": "",
+            "show_product_count": false,
+            "cta_text": "Ver coleção",
+            "cta_color": "#000000",
+            "badge_text": "",
+            "badge_type": "default"
+          }
+        }
+      },
+      "block_order": [
+        "1664385852bd326454-0",
+        "1664385852bd326454-1",
+        "1664385852bd326454-2",
+        "1664385852bd326454-3",
+        "1664385852bd326454-4",
+        "1664385852bd326454-5"
+      ],
+      "settings": {
+        "title": "Conheça nossas soluções",
+        "divider": false
+      }
+    }
+  },
+  "order": [
+    "main",
+    "16534269265d874fc9",
+    "1c90d7da-06b6-4736-b3ce-e97fc047355e",
+    "1653427041e60c3bf2",
+    "1664385852de7ac33d"
+  ]
+}

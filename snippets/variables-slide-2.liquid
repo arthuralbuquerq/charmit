@@ -1,0 +1,89 @@
+{% liquid
+  assign block_id = block.id
+  assign blcksett = block.settings
+
+  assign title_color = blcksett.title_color
+  assign description_color = blcksett.description_color
+  assign button_color = blcksett.button_color
+  assign button_text_color = blcksett.button_text_color
+  assign button_hover_color = blcksett.button_hover_color
+  assign button_hover_text_color = blcksett.button_hover_text_color
+
+  assign title_desktop_size = blcksett.title_desktop_size
+  assign title_mobile_size = blcksett.title_mobile_size
+  assign emphasized_text_color = blcksett.emphasized_text_color
+  assign emphasized_text_desktop_size = blcksett.emphasized_text_desktop_size
+  assign emphasized_text_mobile_size = blcksett.emphasized_text_mobile_size
+  assign description_desktop_size = blcksett.description_desktop_size
+  assign description_mobile_size = blcksett.description_mobile_size
+  assign button_desktop_size = blcksett.button_desktop_size
+  assign button_mobile_size = blcksett.button_mobile_size
+  assign button_margin_top = blcksett.button_margin_top
+  assign button_margin_top_mobile = blcksett.button_margin_top_mobile
+
+  assign content_position_vertical_desktop = blcksett.content_position_vertical_desktop
+  assign content_position_vertical_mobile = blcksett.content_position_vertical_mobile
+  assign content_position_horizontal_desktop = blcksett.content_position_horizontal_desktop
+  assign content_position_horizontal_mobile = blcksett.content_position_horizontal_mobile
+  assign content_alignment_desktop = blcksett.content_alignment_desktop
+  assign content_alignment_mobile = blcksett.content_alignment_mobile
+  assign content_gap_desktop = blcksett.content_gap_desktop
+  assign content_gap_mobile = blcksett.content_gap_mobile
+
+%}
+<style>
+
+  .slideshow-2__slide--{{ block_id }} .slideshow-2__caption {
+    top: {{ content_position_vertical_mobile }}%;
+    left: {{ content_position_horizontal_mobile }}%;
+    align-items: {{ content_alignment_mobile }};
+    gap: {{ content_gap_mobile }}rem;
+    @media screen and (min-width: 768px) {
+      top: {{ content_position_vertical_desktop }}%;
+      left: {{ content_position_horizontal_desktop }}%;
+      align-items: {{ content_alignment_desktop }};
+      gap: {{ content_gap_desktop }}rem;
+    }
+  }
+  .slideshow-2__slide--{{ block_id }} .slideshow-2__title {
+    color: {{ title_color }};
+    font-size: {{ title_mobile_size }}rem;
+
+    @media screen and (min-width: 768px) {
+      font-size: {{ title_desktop_size }}rem;
+    }
+  }
+
+  .slideshow-2__slide--{{ block_id }} .slideshow-2__emphasized-text {
+    color: {{ emphasized_text_color }};
+    font-size: {{ emphasized_text_mobile_size }}rem;
+
+    @media screen and (min-width: 768px) {
+      font-size: {{ emphasized_text_desktop_size }}rem;
+    }
+  }
+
+  .slideshow-2__slide--{{ block_id }} .slideshow-2__description {
+    color: {{ description_color }};
+    font-size: {{ description_mobile_size }}rem;
+
+    @media screen and (min-width: 768px) {
+      font-size: {{ description_desktop_size }}rem;
+    }
+  }
+  .slideshow-2__slide--{{ block_id }} .btn {
+    background: {{ button_color }};
+    color: {{ button_text_color }};
+    font-size: {{ button_mobile_size }}rem;
+    margin-top: {{ button_margin_top_mobile }}rem;
+
+    @media screen and (min-width: 768px) {
+      font-size: {{ button_desktop_size }}rem;
+      margin-top: {{ button_margin_top }}rem;
+    }
+  }
+  .slideshow-2__slide--{{ block_id }} .btn:hover {
+    background: {{ button_hover_color }};
+    color: {{ button_hover_text_color }};
+  }
+</style>

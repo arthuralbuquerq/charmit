@@ -1,0 +1,386 @@
+/*
+ * ------------------------------------------------------------
+ * IMPORTANT: The contents of this file are auto-generated.
+ *
+ * This file may be updated by the Shopify admin theme editor
+ * or related systems. Please exercise caution as any changes
+ * made to this file may be overwritten.
+ * ------------------------------------------------------------
+ */
+{
+  "sections": {
+    "main": {
+      "type": "main-page",
+      "disabled": true,
+      "settings": {}
+    },
+    "slideshow": {
+      "type": "slideshow",
+      "blocks": {
+        "slideshow-0": {
+          "type": "hero",
+          "settings": {
+            "top_subheading": "",
+            "title": "",
+            "title_size": 70,
+            "subheading": "",
+            "link": "",
+            "link_text": "",
+            "link_2": "",
+            "link_text_2": "",
+            "color_accent": "#ffffff",
+            "text_align": "vertical-bottom horizontal-left",
+            "image": "shopify://shop_images/Prancheta_11_08ca2531-ebb5-4319-8d37-eb167751948a.png",
+            "overlay_opacity": 0,
+            "focal_point": "center center"
+          }
+        }
+      },
+      "block_order": [
+        "slideshow-0"
+      ],
+      "disabled": true,
+      "settings": {
+        "full_width": true,
+        "desktop_size": 0,
+        "mobile_size": 0,
+        "style": "arrows",
+        "autoplay": true,
+        "autoplay_speed": 7
+      }
+    },
+    "slideshow_2_ctPiLp": {
+      "type": "slideshow-2",
+      "blocks": {
+        "image_VVK6rH": {
+          "type": "image",
+          "settings": {
+            "image_desktop": "shopify://shop_images/Moda_fitness_com_desconto_Banner_para_Site_Loja_de_Roupas.jpg",
+            "image_mobile": "shopify://shop_images/BANNER_03.png",
+            "image_alt": "Quem Somos - Charm It!",
+            "title": "Sobre nós",
+            "title_color": "#ffffff",
+            "title_desktop_size": 5,
+            "title_mobile_size": 3,
+            "emphasized_text": "",
+            "emphasized_text_color": "#ffffff",
+            "emphasized_text_desktop_size": 1.2,
+            "emphasized_text_mobile_size": 1.2,
+            "description": "",
+            "description_desktop_size": 1.2,
+            "description_mobile_size": 1.2,
+            "description_color": "#ffffff",
+            "button_label": "",
+            "button_desktop_size": 1.6,
+            "button_mobile_size": 1.2,
+            "button_color": "#000000",
+            "button_text_color": "#ffffff",
+            "button_hover_color": "#ffffff",
+            "button_hover_text_color": "#000000",
+            "button_link": "",
+            "button_margin_top": 0,
+            "button_margin_top_mobile": 0,
+            "content_position_vertical_desktop": 35,
+            "content_position_vertical_mobile": 35,
+            "content_position_horizontal_desktop": 3,
+            "content_position_horizontal_mobile": 10,
+            "content_alignment_desktop": "center",
+            "content_alignment_mobile": "center",
+            "content_gap_desktop": 2,
+            "content_gap_mobile": 2
+          }
+        }
+      },
+      "block_order": [
+        "image_VVK6rH"
+      ],
+      "name": "Slideshow 2",
+      "settings": {
+        "autoplay": true
+      }
+    },
+    "rich-text": {
+      "type": "rich-text",
+      "blocks": {
+        "heading": {
+          "type": "heading",
+          "settings": {
+            "title": "Rich text"
+          }
+        },
+        "text": {
+          "type": "text",
+          "settings": {
+            "enlarge_text": true,
+            "text": "<p>Use this text to share information about your brand with your customers. Describe a product, share announcements, or welcome customers to your store.</p>"
+          }
+        }
+      },
+      "block_order": [
+        "heading",
+        "text"
+      ],
+      "disabled": true,
+      "settings": {
+        "align_text": "center",
+        "narrow_column": true,
+        "color_scheme": "none",
+        "divider": false
+      }
+    },
+    "text_and_image_GVAH8x": {
+      "type": "text-and-image",
+      "settings": {
+        "image": "shopify://shop_images/ABOUT-US-IMAGE_750x_76474392-d2b0-445a-bb0e-0e6a29452315.webp",
+        "image_width": 700,
+        "subtitle": "",
+        "title": "QUEM SOMOS ? ",
+        "text": "<p>OLA! Somos a <strong>CHARM IT! BRASIL </strong>uma parceria entre uma empresa 100% nacional que nasceu do sonho de uma empreendedora brasileira e a marca <strong>CHARM IT!</strong>, líder mundial em acessórios femininos voltada a meninas com mais de 4 anos. </p><p>Em outras palavras, a empresa mais incrível e charmosa que você já teve a oportunidade de conhecer! </p><p>Acreditamos que são as pequenas coisas, como <strong>DETALHES</strong>, surpresas e qualidade, que causam os maiores impactos. Nossa missão é: cultivar a <strong>CONFIANÇA </strong>e capacitar as meninas a se expressarem através de nossas peças e coleções sendo quem realmente são! </p><p>A marca <strong>CHARM IT! </strong>conta com mais de 3.000 pontos de venda ao redor do mundo , os quais já venderam mais de 50 milhões de peças. <strong>UAUUUUUU</strong>! </p><p>Mas o que nos faz mais felizes não são os incríveis números alcançados, mas sim cada <strong>SORRISO </strong>presente em cada rostinho que inspiramos. </p><p>A diversidade de peças é incrível e as possibilidades de combinação são infinitas, <strong>DIVERTIDAS</strong>, atemporais, mas acima de tudo em constante evolução. <strong>DESIGN </strong>é fundamental e <strong>SEGURANÇA </strong>é o nosso compromisso. </p><p>Encontre nossos produtos no nosso e-commerce e junte  as garotas mais <strong>FELIZES </strong>espalhadas mundo a fora! <br/><br/></p>",
+        "button_label": "",
+        "button_link": "",
+        "button_style": "primary",
+        "align_text": "left",
+        "layout": "right",
+        "color_scheme": "none",
+        "divider": true
+      }
+    },
+    "text_with_icons_fcKXXR": {
+      "type": "text-with-icons",
+      "blocks": {
+        "text_block_RfcWTA": {
+          "type": "text_block",
+          "settings": {
+            "icon": "shield",
+            "title": "Certificados Internacionais de Segurança para Crianças",
+            "text": "<p>Descrição curta</p>",
+            "background_color": ""
+          }
+        },
+        "text_block_jPV6HD": {
+          "type": "text_block",
+          "settings": {
+            "icon": "trophy",
+            "title": "Peças Colecionáveis e Exclusivas",
+            "text": "<p>Descrição curta</p>",
+            "background_color": ""
+          }
+        },
+        "text_block_fXKCAq": {
+          "type": "text_block",
+          "settings": {
+            "icon": "truck",
+            "title": "Envio para todo Brasil",
+            "text": "<p>Descrição curta</p>",
+            "background_color": ""
+          }
+        },
+        "text_block_TBEzQU": {
+          "type": "text_block",
+          "settings": {
+            "icon": "sales-tag",
+            "title": "Em até 6x sem juros",
+            "text": "<p>Descrição curta</p>",
+            "background_color": ""
+          }
+        }
+      },
+      "block_order": [
+        "text_block_RfcWTA",
+        "text_block_jPV6HD",
+        "text_block_fXKCAq",
+        "text_block_TBEzQU"
+      ],
+      "custom_css": [
+        "h3 {font-size: 20px;}",
+        ".text-with-icons__block-icon svg {width: 55px;}"
+      ],
+      "settings": {
+        "title": "",
+        "align_text": "center",
+        "desktop_columns_per_row": 4,
+        "icon_color": "#1c1d1d",
+        "button_label": "",
+        "button_link": "",
+        "divider": false
+      }
+    },
+    "map": {
+      "type": "map",
+      "disabled": true,
+      "settings": {
+        "map_title": "Our retail store",
+        "address": "<p>301 Front St W<br>Toronto, Canada</p><p>Mon - Fri, 8:30am - 10:30pm<br>Saturday, 8:30am - 10:30pm<br>Sunday, 8:30am - 10:30pm</p>",
+        "map_address": "301 Front St W, Toronto, ON M5V 2T6",
+        "api_key": "",
+        "show_button": true,
+        "background_image_position": "center center"
+      }
+    },
+    "form": {
+      "type": "contact-form",
+      "disabled": true,
+      "settings": {
+        "title": "Contact us",
+        "text": "",
+        "show_phone": false,
+        "narrow_column": true,
+        "color_scheme": "none"
+      }
+    },
+    "text_and_image_nHMcPY": {
+      "type": "text-and-image",
+      "name": "t:sections.text-and-image.presets.image_with_text.name",
+      "settings": {
+        "image": "shopify://shop_images/fdc48365ed8c44c2a84290c4676b29db.png",
+        "image_width": 500,
+        "subtitle": "",
+        "title": "Qualidade e Segurança",
+        "text": "<ul><li><strong>Processo de fabricação:</strong> Berloques feitos com cuidado e controle de qualidade, garantindo acabamento delicado e seguro para crianças.</li></ul><p></p><ul><li><strong>Materiais utilizados:</strong> Materiais selecionados, livres de substâncias nocivas e adequados para o contato com a pele infantil.</li></ul><p></p><ul><li><strong>Certificações:</strong> Produção alinhada a normas de qualidade, oferecendo tranquilidade para as mães e diversão segura para os pequenos.</li></ul>",
+        "button_label": "",
+        "button_link": "",
+        "button_style": "primary",
+        "align_text": "left",
+        "layout": "left",
+        "color_scheme": "none",
+        "divider": false
+      }
+    },
+    "text_and_image_HkrFbL": {
+      "type": "text-and-image",
+      "name": "t:sections.text-and-image.presets.image_with_text.name",
+      "settings": {
+        "image": "shopify://shop_images/6d4773fa7edee975a918e19168e628cb.jpg",
+        "image_width": 500,
+        "subtitle": "",
+        "title": "Compromisso",
+        "text": "<ul><li><strong>Sustentabilidade:</strong> Práticas responsáveis que respeitam o meio ambiente e o futuro das crianças.</li></ul><p></p><ul><li><strong>Responsabilidade social:</strong> Atuação ética e cuidadosa em todas as etapas do processo.</li></ul><p></p><ul><li><strong>Garantias:</strong> Garantia e atendimento atencioso para garantir a confiança das famílias.</li></ul>",
+        "button_label": "",
+        "button_link": "",
+        "button_style": "primary",
+        "align_text": "left",
+        "layout": "right",
+        "color_scheme": "none",
+        "divider": false
+      }
+    },
+    "mini_banner_mg9FjP": {
+      "type": "mini-banner",
+      "blocks": {
+        "banner_Y84iyy": {
+          "type": "banner",
+          "settings": {
+            "image": "shopify://shop_images/BANNER_01.png",
+            "image_mobile": "shopify://shop_images/BANNER_01.png",
+            "badge_text": "Novidade",
+            "subtitle": "",
+            "title": "Celebração",
+            "cta_text": "Ver ofertas",
+            "link": "",
+            "text_position": "center",
+            "text_align": "left",
+            "width_ratio": "60",
+            "border_radius_desktop_enabled": true,
+            "border_radius_desktop": 8,
+            "border_radius_mobile_enabled": true,
+            "border_radius_mobile": 8,
+            "overlay_color": "#000000",
+            "overlay_opacity": 0,
+            "overlay_hover_color": "#f2ff4e",
+            "overlay_hover_opacity": 45,
+            "text_color": "#ffffff",
+            "text_hover_color": "#ffffff",
+            "badge_bg": "#ff4e4e",
+            "badge_color": "#ffffff",
+            "btn_border_radius": 4,
+            "btn_bg": "",
+            "btn_color": "",
+            "btn_border": "#ffffff",
+            "btn_hover_bg": "#ffffff",
+            "btn_hover_color": "#1c1d1d",
+            "btn_hover_border": "#ffffff"
+          }
+        },
+        "banner_jeihhX": {
+          "type": "banner",
+          "settings": {
+            "image": "shopify://shop_images/Prancheta_1_a31ad569-0729-4279-88e9-b5db2daa9a68.jpg",
+            "image_mobile": "shopify://shop_images/Prancheta_1_a31ad569-0729-4279-88e9-b5db2daa9a68.jpg",
+            "badge_text": "Destaque",
+            "subtitle": "",
+            "title": "Animal Lovers",
+            "cta_text": "Conferir",
+            "link": "shopify://collections/animal-lovers",
+            "text_position": "center",
+            "text_align": "center",
+            "width_ratio": "40",
+            "border_radius_desktop_enabled": true,
+            "border_radius_desktop": 8,
+            "border_radius_mobile_enabled": true,
+            "border_radius_mobile": 8,
+            "overlay_color": "#000000",
+            "overlay_opacity": 0,
+            "overlay_hover_color": "#ff2dfc",
+            "overlay_hover_opacity": 45,
+            "text_color": "#ffffff",
+            "text_hover_color": "#ffffff",
+            "badge_bg": "#f2ff4e",
+            "badge_color": "#000000",
+            "btn_border_radius": 4,
+            "btn_bg": "",
+            "btn_color": "",
+            "btn_border": "#ffffff",
+            "btn_hover_bg": "#ffffff",
+            "btn_hover_color": "#1c1d1d",
+            "btn_hover_border": "#ffffff"
+          }
+        }
+      },
+      "block_order": [
+        "banner_Y84iyy",
+        "banner_jeihhX"
+      ],
+      "name": "Mini Banner - Dupla",
+      "settings": {
+        "layout": "duo",
+        "width_desktop": "page-width",
+        "width_desktop_custom": 80,
+        "width_mobile": "page-width",
+        "width_mobile_custom": 90,
+        "gap_desktop": 16,
+        "gap_mobile": 12,
+        "height_desktop": 320,
+        "height_mobile": 200,
+        "space_above": true,
+        "space_below": true,
+        "bg_color": ""
+      }
+    },
+    "custom_product_carousel_ADcTGF": {
+      "type": "custom-product-carousel",
+      "name": "Carousel de Produtos",
+      "settings": {
+        "title": "Kits Mágicos CHARM IT! – Encantos que Combinam com Você",
+        "collection": "blck-friday",
+        "products_count": 6,
+        "show_new_badge": false,
+        "autoplay": false,
+        "autoplay_speed": 5
+      }
+    }
+  },
+  "order": [
+    "main",
+    "slideshow",
+    "slideshow_2_ctPiLp",
+    "rich-text",
+    "text_and_image_GVAH8x",
+    "text_with_icons_fcKXXR",
+    "map",
+    "form",
+    "text_and_image_nHMcPY",
+    "text_and_image_HkrFbL",
+    "mini_banner_mg9FjP",
+    "custom_product_carousel_ADcTGF"
+  ]
+}

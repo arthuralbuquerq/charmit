@@ -1,0 +1,128 @@
+<link
+  rel="stylesheet"
+  href="https://fonts.googleapis.com/css?family=Be+Vietnam+Pro:400,500,600,700|PT+Serif:400,500,600&display=swap"
+  as="style"
+  async
+>
+<link
+  rel="stylesheet"
+  href="https://static.mylandingpages.co/static/icons/quick-creator-icons/mobirise-icons.css"
+  async
+>
+<link
+  rel="stylesheet"
+  href="https://static.mylandingpages.co/static/icons/quick-creator-icons-bold/mobirise-icons-bold.css"
+  async
+>
+<link
+  rel="stylesheet"
+  href="https://static.mylandingpages.co/static/icons/quick-creator-icons2/mobirise2.css"
+  async
+>
+<link
+  rel="stylesheet"
+  href="https://static.mylandingpages.co/static/icons/socicon/css/styles.css"
+  async
+>
+{{ 'qc-bootstrap-grid.min.css' | asset_url | stylesheet_tag }}
+{{ 'qc-bootstrap.min.css' | asset_url | stylesheet_tag }}
+{{ 'qc-bootstrap.min.js' | asset_url | script_tag }}
+{{ 'qc-theme-style.css' | asset_url | stylesheet_tag }}
+{{ 'qc-dynamic.css' | asset_url | stylesheet_tag }}
+
+<script src="{{ 'qc-theme-script.js' | asset_url }}" defer></script>
+<script id="embla-carousel-script" src="https://unpkg.com/embla-carousel/embla-carousel.umd.js" defer></script>
+
+<script type="text/javascript">
+  const addPrevNextBtnsClickHandlers = (emblaApi, prevBtn, nextBtn) => {
+    const scrollPrev = () => emblaApi.scrollPrev();
+    const scrollNext = () => emblaApi.scrollNext();
+    prevBtn.addEventListener('click', scrollPrev, false);
+    nextBtn.addEventListener('click', scrollNext, false);
+
+    return () => {
+      prevBtn.removeEventListener('click', scrollPrev, false);
+      nextBtn.removeEventListener('click', scrollNext, false);
+    };
+  };
+
+  const addTogglePrevNextBtnsActive = (emblaApi, prevBtn, nextBtn) => {
+    const togglePrevNextBtnsState = () => {
+      if (emblaApi.canScrollPrev()) prevBtn.removeAttribute('disabled');
+      else prevBtn.setAttribute('disabled', 'disabled');
+
+      if (emblaApi.canScrollNext()) nextBtn.removeAttribute('disabled');
+      else nextBtn.setAttribute('disabled', 'disabled');
+    };
+
+    emblaApi
+      .on('select', togglePrevNextBtnsState)
+      .on('init', togglePrevNextBtnsState)
+      .on('reInit', togglePrevNextBtnsState);
+
+    return () => {
+      prevBtn.removeAttribute('disabled');
+      nextBtn.setAttribute('disabled', 'disabled');
+    };
+  };
+
+  const addDotBtnsAndClickHandlers = (emblaApi, dotsNode) => {
+    let dotNodes = [];
+
+    const addDotBtnsWithClickHandlers = () => {
+      dotsNode.innerHTML = emblaApi
+        .scrollSnapList()
+        .map(() => '<button class="embla__dot" type="button"></button>')
+        .join('');
+
+      dotNodes = Array.from(dotsNode.querySelectorAll('.embla__dot'));
+      dotNodes.forEach((dotNode, index) => {
+        dotNode.addEventListener('click', () => emblaApi.scrollTo(index), false);
+      });
+    };
+
+    const toggleDotBtnsActive = () => {
+      const previous = emblaApi.previousScrollSnap();
+      const selected = emblaApi.selectedScrollSnap();
+      dotNodes[previous].classList.remove('embla__dot--selected');
+      dotNodes[selected].classList.add('embla__dot--selected');
+    };
+
+    emblaApi
+      .on('init', addDotBtnsWithClickHandlers)
+      .on('reInit', addDotBtnsWithClickHandlers)
+      .on('init', toggleDotBtnsActive)
+      .on('reInit', toggleDotBtnsActive)
+      .on('select', toggleDotBtnsActive);
+
+    return () => {
+      dotsNode.innerHTML = '';
+    };
+  };
+
+  function checkout(id) {
+    var $ = jQuery;
+    var formParams = $(id).serialize();
+    $.ajax({
+      url: '/cart/add',
+      type: 'post',
+      data: formParams,
+      success: function () {
+        window.location.href = '/checkout';
+      },
+      error: function () {},
+    });
+  };
+
+  function addtocart(id) {
+    var $ = jQuery;
+    var formParams = $(id).serialize();
+    $.ajax({
+      url: '/cart/add',
+      type: 'post',
+      data: formParams,
+      success: function () {},
+      error: function () {},
+    });
+  };
+</script>

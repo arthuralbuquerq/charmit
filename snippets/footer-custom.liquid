@@ -1,0 +1,25 @@
+<div class="footer__mobile-section">
+  <div class="footer__blocks--mobile">
+
+    {%- if block.settings.title1 and block.settings.custom1 -%}
+      <div class="footer__block--mobile">
+        <div class="footer__title">
+          {{ block.settings.title1 }}
+        </div>
+        {{ block.settings.custom1 }}
+      </div>
+    {%- endif -%}
+    
+    <br>
+
+    {%- if block.settings.title2 and block.settings.custom2 -%}
+      <div class="footer__block--mobile">
+        <div class="footer__title">
+          {{ block.settings.title2 }}
+        </div>
+        {{ block.settings.custom2 }}
+      </div>
+    {%- endif -%}
+    
+  </div>
+</div>

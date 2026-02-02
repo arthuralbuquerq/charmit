@@ -1,0 +1,49 @@
+{%- liquid
+  assign priority_filters = section.settings.priority_filters | split: ','
+  assign show_filters = false
+
+  if collection and collection.filters.size > 0
+    assign show_filters = true
+  endif
+-%}
+
+{%- if show_filters -%}
+  <div
+    id="CollectionDynamicFilters"
+    class="collection-dynamic-filters"
+    data-section-id="{{ section.id }}"
+    data-section-type="collection-dynamic-filters"
+  >
+    {%- render 'collection-dynamic-filters-bar',
+      collection: collection,
+      priority_filters: priority_filters,
+      enable_color_swatches: section.settings.enable_color_swatches
+    -%}
+  </div>
+{%- endif -%}
+
+{% schema %}
+{
+  "name": "Filtros Dinâmicos",
+  "settings": [
+    {
+      "type": "text",
+      "id": "priority_filters",
+      "label": "Filtros Prioritários",
+      "default": "Estilo,Material,Cor,Preço",
+      "info": "Lista de filtros prioritários separados por vírgula (ex: Estilo,Material,Cor,Preço)"
+    },
+    {
+      "type": "checkbox",
+      "id": "enable_color_swatches",
+      "label": "Ativar Swatches de Cor",
+      "default": true
+    }
+  ],
+  "presets": [
+    {
+      "name": "Filtros Dinâmicos"
+    }
+  ]
+}
+{% endschema %}

@@ -1,0 +1,219 @@
+{%- liquid
+  comment
+    Estrutura:
+
+    SELOS GLOBAIS (fixos no código - aparecem em TODOS os produtos):
+    - Site Seguro
+    - Frete Rastreado
+    - Compra Protegida
+
+    SELOS DINÂMICOS (via metaobjects - apenas quando adicionados ao produto):
+    - Configurados via product.metafields.custom.trust_badges (list.metaobject_reference)
+  endcomment
+
+  comment
+    Busca selos dinâmicos do produto
+  endcomment
+  assign product_badges = product.metafields.custom.trust_badges.value
+  assign has_dynamic_badges = false
+
+  if product_badges != blank and product_badges.size > 0
+    assign has_dynamic_badges = true
+  endif
+
+  comment
+    Sempre mostra os selos (globais + dinâmicos se houver)
+  endcomment
+  assign show_trust_badges = true
+-%}
+
+{%- if show_trust_badges -%}
+  <div class="trust-badges">
+    <div class="trust-badges__container">
+      {%- comment -%} SELOS GLOBAIS (fixos no código) {%- endcomment -%}
+
+      {%- comment -%} 1. Site Seguro {%- endcomment -%}
+      <div class="trust-badge" data-tooltip="Site seguro e protegido com certificado SSL">
+        <div class="trust-badge__icon">
+          {%- render 'trust-badge-icon', icon_type: 'shield', icon_color: '#fc1cc1' -%}
+        </div>
+        <span class="trust-badge__label">Site Seguro</span>
+        <div class="trust-badge__tooltip">Site seguro e protegido com certificado SSL</div>
+      </div>
+
+      {%- comment -%} 2. Frete Rastreado {%- endcomment -%}
+      <div class="trust-badge" data-tooltip="Acompanhe seu pedido em tempo real do envio até a entrega">
+        <div class="trust-badge__icon">
+          {%- render 'trust-badge-icon', icon_type: 'truck', icon_color: '#fc1cc1' -%}
+        </div>
+        <span class="trust-badge__label">Frete Rastreado</span>
+        <div class="trust-badge__tooltip">Acompanhe seu pedido em tempo real do envio até a entrega</div>
+      </div>
+
+      {%- comment -%} 3. Compra Protegida {%- endcomment -%}
+      <div class="trust-badge" data-tooltip="Garantia de reembolso e troca em até 7 dias após o recebimento">
+        <div class="trust-badge__icon">
+          {%- render 'trust-badge-icon', icon_type: 'checkmark', icon_color: '#fc1cc1' -%}
+        </div>
+        <span class="trust-badge__label">Compra Protegida</span>
+        <div class="trust-badge__tooltip">Garantia de reembolso e troca em até 7 dias após o recebimento</div>
+      </div>
+
+      {%- comment -%} SELOS DINÂMICOS (via metaobjects do produto) {%- endcomment -%}
+      {%- if has_dynamic_badges -%}
+        {%- for badge in product_badges -%}
+          {%- liquid
+            assign badge_name = badge.name
+            assign badge_tooltip = badge.tooltip_text
+            assign icon_type = badge.icon_type | default: 'shield'
+            assign icon_color = badge.icon_color | default: '#fc1cc1'
+          -%}
+
+          <div class="trust-badge" data-tooltip="{{ badge_tooltip }}">
+            <div class="trust-badge__icon">
+              {%- render 'trust-badge-icon', icon_type: icon_type, icon_color: icon_color -%}
+            </div>
+            <span class="trust-badge__label">{{ badge_name }}</span>
+            <div class="trust-badge__tooltip">{{ badge_tooltip }}</div>
+          </div>
+        {%- endfor -%}
+      {%- endif -%}
+    </div>
+  </div>
+
+  <style>
+    .trust-badges {
+      margin: 20px 0;
+      padding: 0;
+    }
+
+    .trust-badges__container {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      align-items: center;
+      justify-content: flex-start;
+    }
+
+    .trust-badge {
+      position: relative;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 8px 12px;
+      background: rgba(252, 28, 193, 0.08);
+      border: 1px solid #fc1cc1;
+      border-radius: 20px;
+      transition: all 0.3s ease;
+      cursor: help;
+    }
+
+    .trust-badge:hover {
+      background: rgba(252, 28, 193, 0.15);
+      border-color: #fc1cc1;
+    }
+
+    .trust-badge__icon {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      width: 24px;
+      height: 24px;
+    }
+
+    .trust-badge__icon svg {
+      width: 100%;
+      height: 100%;
+    }
+
+    .trust-badge__label {
+      font-family: 'Poppins', sans-serif;
+      font-size: 13px;
+      font-weight: 500;
+      color: #362017;
+      white-space: nowrap;
+    }
+
+    .trust-badge__tooltip {
+      position: absolute;
+      bottom: calc(100% + 8px);
+      left: 50%;
+      transform: translateX(-50%) translateY(4px);
+      opacity: 0;
+      visibility: hidden;
+      background: #000;
+      color: #ffffff;
+      padding: 8px 12px;
+      border-radius: 8px;
+      font-family: 'Poppins', sans-serif;
+      font-size: 12px;
+      font-weight: 400;
+      white-space: nowrap;
+      pointer-events: none;
+      transition: all 0.3s ease;
+      z-index: 1000;
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+    }
+
+    .trust-badge__tooltip::after {
+      content: '';
+      position: absolute;
+      top: 100%;
+      left: 50%;
+      transform: translateX(-50%);
+      border: 6px solid transparent;
+      border-top-color: #362017;
+    }
+
+    .trust-badge:hover .trust-badge__tooltip {
+      opacity: 1;
+      visibility: visible;
+      transform: translateX(-50%) translateY(0);
+    }
+
+    /* Responsive */
+    @media (max-width: 768px) {
+      .trust-badges__container {
+        gap: 12px;
+        justify-content: center;
+      }
+
+      .trust-badge {
+        padding: 6px 10px;
+        gap: 6px;
+      }
+
+      .trust-badge__icon {
+        width: 20px;
+        height: 20px;
+      }
+
+      .trust-badge__label {
+        font-size: 11px;
+      }
+
+      .trust-badge__tooltip {
+        font-size: 11px;
+        padding: 6px 10px;
+        white-space: normal;
+        max-width: 200px;
+        text-align: center;
+      }
+    }
+
+    @media (max-width: 480px) {
+      .trust-badges__container {
+        display: grid;
+        grid-template-columns: repeat(2, 1fr);
+        gap: 10px;
+        align-items: stretch;
+      }
+
+      .trust-badge {
+        justify-content: center;
+        width: 100%;
+      }
+    }
+  </style>
+{%- endif -%}

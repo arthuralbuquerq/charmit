@@ -1,0 +1,117 @@
+{%- comment -%}
+  Complementary Product Card
+  Renders a product card with checkbox for the complementary products section
+  
+  Parameters:
+    - product: product object
+    - index: number (position in the grid)
+    - is_main: boolean (if this is the main product)
+    - pix_multiplier: number (for PIX discount calculation)
+    - product_installments: number (installment count)
+{%- endcomment -%}
+
+{%- liquid
+  assign on_sale = false
+  assign discount_percent = 0
+  if product.compare_at_price > product.price
+    assign on_sale = true
+    assign discount_percent = product.compare_at_price | minus: product.price | times: 100.0 | divided_by: product.compare_at_price | round
+  endif
+  
+  assign pix_price = product.price | times: pix_multiplier
+  assign installment_price = product.price | divided_by: product_installments
+  
+  assign is_checked = false
+  if is_main
+    assign is_checked = true
+  endif
+-%}
+
+<div class="complementary-product-card{% if is_checked %} complementary-product-card--selected{% endif %}" data-product-id="{{ product.id }}">
+  {%- comment -%} Header with checkbox and badge {%- endcomment -%}
+  <div class="complementary-product-card__header">
+    {%- unless is_main -%}
+      <div class="complementary-product-card__checkbox-wrapper">
+        <input 
+          type="checkbox" 
+          id="complementary-checkbox-{{ product.id }}-{{ index }}"
+          class="complementary-product-card__checkbox"
+          data-complementary-checkbox
+          data-product-index="{{ index }}"
+        >
+        <label 
+          for="complementary-checkbox-{{ product.id }}-{{ index }}" 
+          class="complementary-product-card__checkbox-label"
+          aria-label="Selecionar {{ product.title }}"
+        >
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round">
+            <polyline points="20 6 9 17 4 12"></polyline>
+          </svg>
+        </label>
+      </div>
+    {%- endunless -%}
+    
+    {%- if is_main -%}
+      <span class="complementary-product-card__main-badge">Este produto</span>
+    {%- endif -%}
+  </div>
+
+  {%- comment -%} Product Image {%- endcomment -%}
+  <div class="complementary-product-card__image-wrapper">
+    <a href="{{ product.url }}" class="complementary-product-card__image-link">
+      {%- if product.featured_image -%}
+        {{
+          product.featured_image
+          | image_url: width: 400
+          | image_tag:
+            class: 'complementary-product-card__image',
+            loading: 'lazy',
+            widths: '180, 360, 540',
+            alt: product.featured_image.alt | default: product.title | escape
+        }}
+      {%- else -%}
+        {{ 'product-1' | placeholder_svg_tag: 'placeholder-svg' }}
+      {%- endif -%}
+    </a>
+  </div>
+
+  {%- comment -%} Product Info {%- endcomment -%}
+  <div class="complementary-product-card__info">
+    <a href="{{ product.url }}" class="complementary-product-card__title">
+      {{ product.title }}
+    </a>
+
+    <div class="complementary-product-card__pricing">
+      {%- if on_sale -%}
+        <p class="complementary-product-card__compare-price">
+          {{ product.compare_at_price | money }}
+        </p>
+      {%- endif -%}
+      
+      <div class="complementary-product-card__price-row">
+        <p class="complementary-product-card__price">
+          {{ product.price | money }}
+        </p>
+        {%- if on_sale -%}
+          <span class="complementary-product-card__discount-badge">
+            -{{ discount_percent }}%
+          </span>
+        {%- endif -%}
+      </div>
+
+      <p class="complementary-product-card__pix-price">
+        {{ pix_price | money }} no PIX
+      </p>
+
+      <p class="complementary-product-card__installments">
+        ou {{ product_installments }}x de {{ installment_price | money }}
+      </p>
+
+      {%- unless product.available -%}
+        <p class="complementary-product-card__sold-out">
+          {{ 'products.product.sold_out' | t }}
+        </p>
+      {%- endunless -%}
+    </div>
+  </div>
+</div>

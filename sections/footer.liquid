@@ -1,0 +1,555 @@
+{{ 'footer.css' | asset_url | stylesheet_tag }}
+
+<footer class="site-footer" data-section-id="{{ section.id }}" data-section-type="footer-section" role="contentinfo">
+  <div class="footer__container">
+    <div class="footer__grid">
+      {%- comment -%} Coluna de Logo e Contato {%- endcomment -%}
+      {%- if section.settings.show_logo_section -%}
+        <div class="footer__block footer__block--logo" data-block-type="logo">
+          {%- if section.settings.footer_logo != blank -%}
+            <div class="footer__logo">
+              <a href="{{ routes.root_url }}" aria-label="{{ shop.name }}">
+                <img
+                  src="{{ section.settings.footer_logo | image_url: width: 200 }}"
+                  alt="{{ shop.name }}"
+                  width="200"
+                  height="auto"
+                  loading="lazy"
+                >
+              </a>
+            </div>
+          {%- endif -%}
+          {%- if section.settings.contact_info != blank -%}
+            <div class="footer__contact-info">
+              {{ section.settings.contact_info }}
+            </div>
+          {%- endif -%}
+          {%- if section.settings.contact_phone != blank -%}
+            <div class="footer__contact-item">
+              <a href="tel:{{ section.settings.contact_phone | replace: ' ', '' | replace: '-', '' | replace: '(', '' | replace: ')', '' }}">
+                {{ section.settings.contact_phone }}
+              </a>
+            </div>
+          {%- endif -%}
+          {%- if section.settings.contact_email != blank -%}
+            <div class="footer__contact-item">
+              <a href="mailto:{{ section.settings.contact_email }}">
+                {{ section.settings.contact_email }}
+              </a>
+            </div>
+          {%- endif -%}
+          {%- if section.settings.contact_address != blank -%}
+            <div class="footer__contact-item">
+              <p>{{ section.settings.contact_address }}</p>
+            </div>
+          {%- endif -%}
+          {%- comment -%} Ícones de redes sociais quando newsletter está desabilitada - aparece no mobile dentro do bloco de contato {%- endcomment -%}
+          {%- unless section.settings.show_newsletter -%}
+            {%- if section.settings.show_social_icons -%}
+              <div class="footer__social-mobile">
+                {%- render 'footer-social-icons' -%}
+              </div>
+            {%- endif -%}
+          {%- endunless -%}
+        </div>
+      {%- endif -%}
+
+      {%- comment -%} Renderizar menu selecionado com subitens {%- endcomment -%}
+      {%- if section.settings.footer_menu != blank -%}
+        {%- assign footer_menu = linklists[section.settings.footer_menu] -%}
+        {%- for link in footer_menu.links -%}
+          <div class="footer__block" data-block-type="menu">
+            <h3
+              class="footer__block-title"
+              role="button"
+              aria-expanded="false"
+              aria-controls="footer-menu-{{ forloop.index }}"
+              tabindex="0"
+            >
+              {{ link.title }}
+            </h3>
+            <div class="footer__block-content" id="footer-menu-{{ forloop.index }}">
+              <ul class="footer__menu" role="list">
+                {%- if link.levels > 0 -%}
+                  {%- comment -%} Link tem subitens - renderizar os subitens {%- endcomment -%}
+                  {%- for childlink in link.links -%}
+                    <li class="footer__menu-item">
+                      <a
+                        href="{{ childlink.url }}"
+                        class="footer__menu-link"
+                        aria-label="{{ childlink.title | escape }}"
+                      >
+                        {{ childlink.title }}
+                      </a>
+                      {%- if childlink.levels > 0 -%}
+                        {%- comment -%} Subitens de segundo nível {%- endcomment -%}
+                        <ul class="footer__submenu" role="list">
+                          {%- for grandchildlink in childlink.links -%}
+                            <li>
+                              <a
+                                href="{{ grandchildlink.url }}"
+                                class="footer__menu-link footer__menu-link--sub"
+                                aria-label="{{ grandchildlink.title | escape }}"
+                              >
+                                {{ grandchildlink.title }}
+                              </a>
+                            </li>
+                          {%- endfor -%}
+                        </ul>
+                      {%- endif -%}
+                    </li>
+                  {%- endfor -%}
+                {%- else -%}
+                  {%- comment -%} Link não tem subitens - mostrar apenas o link principal {%- endcomment -%}
+                  <li class="footer__menu-item">
+                    <a
+                      href="{{ link.url }}"
+                      class="footer__menu-link"
+                      aria-label="{{ link.title | escape }}"
+                    >
+                      {{ link.title }}
+                    </a>
+                  </li>
+                {%- endif -%}
+              </ul>
+            </div>
+          </div>
+        {%- endfor -%}
+      {%- endif -%}
+
+      {%- comment -%} Newsletter como última coluna do grid {%- endcomment -%}
+      {%- if section.settings.show_newsletter -%}
+        <div class="footer__block" data-block-type="newsletter">
+          <h3
+            class="footer__block-title"
+            role="button"
+            aria-expanded="false"
+            aria-controls="footer-newsletter"
+            tabindex="0"
+          >
+            {{ section.settings.newsletter_title | default: 'Newsletter' }}
+          </h3>
+          <div class="footer__block-content" id="footer-newsletter">
+            {%- if section.settings.newsletter_description != blank -%}
+              <div class="footer__text">
+                {{ section.settings.newsletter_description }}
+              </div>
+            {%- endif -%}
+            <div class="footer__newsletter-form">
+              {%- assign newsletter_form_id = 'newsletter-footer-main' -%}
+              {% form 'customer', id: newsletter_form_id %}
+                {%- if form.posted_successfully? -%}
+                  <div class="footer__newsletter-message success" role="alert">
+                    {{ 'general.newsletter_form.newsletter_confirmation' | t | default: 'Obrigado por se inscrever!' }}
+                  </div>
+                {%- endif -%}
+                {%- if form.errors -%}
+                  <div class="footer__newsletter-message error" role="alert">
+                    {{ form.errors | default_errors }}
+                  </div>
+                {%- endif -%}
+                {%- unless form.posted_successfully? -%}
+                  <label for="Email-newsletter-main" class="visually-hidden">
+                    {{ 'general.newsletter_form.newsletter_email' | t | default: 'E-mail' }}
+                  </label>
+                  <input type="hidden" name="contact[tags]" value="prospect,newsletter">
+                  <div class="footer__newsletter-input-group">
+                    <input
+                      type="email"
+                      value="{% if customer %}{{ customer.email }}{% endif %}"
+                      placeholder="{{ 'general.newsletter_form.newsletter_email' | t | default: 'Seu e-mail' }}"
+                      name="contact[email]"
+                      id="Email-newsletter-main"
+                      class="footer__newsletter-input"
+                      autocorrect="off"
+                      autocapitalize="off"
+                      aria-required="true"
+                      required
+                    >
+                    <button
+                      type="submit"
+                      class="footer__newsletter-submit"
+                      name="commit"
+                      aria-label="{{ 'general.newsletter_form.submit' | t | default: 'Inscrever-se' }}"
+                    >
+                      {{ 'general.newsletter_form.submit' | t | default: 'Inscrever' }}
+                    </button>
+                  </div>
+                {%- endunless -%}
+              {% endform %}
+            </div>
+            {%- comment -%} Ícones de redes sociais dentro do bloco de newsletter {%- endcomment -%}
+            {%- render 'footer-social-icons' -%}
+          </div>
+        </div>
+      {%- endif -%}
+
+      {%- comment -%} Renderizar blocos adicionais (text) {%- endcomment -%}
+      {%- for block in section.blocks -%}
+        <div class="footer__block" {{ block.shopify_attributes }} data-block-type="{{ block.type }}">
+          {%- case block.type -%}
+            {%- when 'text' -%}
+              {%- if block.settings.title != blank or block.settings.content != blank -%}
+                <h3
+                  class="footer__block-title"
+                  role="button"
+                  aria-expanded="false"
+                  aria-controls="footer-block-{{ block.id }}"
+                  tabindex="0"
+                >
+                  {{ block.settings.title }}
+                </h3>
+                <div class="footer__block-content" id="footer-block-{{ block.id }}">
+                  <div class="footer__text">
+                    {%- if block.settings.content != blank -%}
+                      {{ block.settings.content }}
+                    {%- endif -%}
+                    {%- if block.settings.whatsapp != blank -%}
+                      <p>
+                        <strong>WhatsApp:</strong>
+                        <a
+                          href="https://wa.me/{{ block.settings.whatsapp | replace: ' ', '' | replace: '-', '' | replace: '(', '' | replace: ')', '' }}"
+                          target="_blank"
+                          rel="noopener"
+                          aria-label="WhatsApp: {{ block.settings.whatsapp }}"
+                        >
+                          {{ block.settings.whatsapp }}
+                        </a>
+                      </p>
+                    {%- endif -%}
+                    {%- if block.settings.email != blank -%}
+                      <p>
+                        <strong>E-mail:</strong>
+                        <a
+                          href="mailto:{{ block.settings.email }}"
+                          aria-label="E-mail: {{ block.settings.email }}"
+                        >
+                          {{ block.settings.email }}
+                        </a>
+                      </p>
+                    {%- endif -%}
+                    {%- if block.settings.hours != blank -%}
+                      <p>
+                        <strong>Horário:</strong>
+                        {{ block.settings.hours }}
+                      </p>
+                    {%- endif -%}
+                  </div>
+                </div>
+              {%- endif -%}
+
+            {%- when 'newsletter' -%}
+              {%- if block.settings.title != blank -%}
+                <h3
+                  class="footer__block-title"
+                  role="button"
+                  aria-expanded="false"
+                  aria-controls="footer-block-{{ block.id }}"
+                  tabindex="0"
+                >
+                  {{ block.settings.title }}
+                </h3>
+              {%- endif -%}
+              <div class="footer__block-content" id="footer-block-{{ block.id }}">
+                {%- if block.settings.description != blank -%}
+                  <div class="footer__text">
+                    {{ block.settings.description }}
+                  </div>
+                {%- endif -%}
+                <div class="footer__newsletter-form">
+                  {%- assign newsletter_form_id = 'newsletter-footer-' | append: block.id -%}
+                  {% form 'customer', id: newsletter_form_id %}
+                    {%- if form.posted_successfully? -%}
+                      <div class="footer__newsletter-message success" role="alert">
+                        {{
+                          'general.newsletter_form.newsletter_confirmation'
+                          | t
+                          | default: 'Obrigado por se inscrever!'
+                        }}
+                      </div>
+                    {%- endif -%}
+                    {%- if form.errors -%}
+                      <div class="footer__newsletter-message error" role="alert">
+                        {{ form.errors | default_errors }}
+                      </div>
+                    {%- endif -%}
+                    {%- unless form.posted_successfully? -%}
+                      <label for="Email-{{ block.id }}" class="visually-hidden">
+                        {{ 'general.newsletter_form.newsletter_email' | t | default: 'E-mail' }}
+                      </label>
+                      <input type="hidden" name="contact[tags]" value="prospect,newsletter">
+                      <div class="footer__newsletter-input-group">
+                        <input
+                          type="email"
+                          value="{% if customer %}{{ customer.email }}{% endif %}"
+                          placeholder="{{ 'general.newsletter_form.newsletter_email' | t | default: 'Seu e-mail' }}"
+                          name="contact[email]"
+                          id="Email-{{ block.id }}"
+                          class="footer__newsletter-input"
+                          autocorrect="off"
+                          autocapitalize="off"
+                          aria-required="true"
+                          required
+                        >
+                        <button
+                          type="submit"
+                          class="footer__newsletter-submit"
+                          name="commit"
+                          aria-label="{{ 'general.newsletter_form.submit' | t | default: 'Inscrever-se' }}"
+                        >
+                          {{ 'general.newsletter_form.submit' | t | default: 'Inscrever' }}
+                        </button>
+                      </div>
+                    {%- endunless -%}
+                  {% endform %}
+                </div>
+                {%- comment -%} Ícones de redes sociais dentro do bloco de newsletter {%- endcomment -%}
+                {%- render 'footer-social-icons' -%}
+              </div>
+          {%- endcase -%}
+        </div>
+      {%- endfor -%}
+    </div>
+
+    {%- comment -%} Payment icons e badges de segurança acima da borda do footer bottom {%- endcomment -%}
+    <div class="footer__payment-section">
+      <div class="footer__payment-wrapper">
+        <div class="footer__payment-icons" role="list" aria-label="Formas de pagamento">
+          <a href="#" class="footer__payment-link">
+            <img src="{{ 'selo-visa.jpg' | asset_url }}" alt="Visa" width="50" height="20" loading="lazy">
+          </a>
+          <a href="#" class="footer__payment-link">
+            <img src="{{ 'selo-mastercard.jpg' | asset_url }}" alt="Mastercard" width="50" height="20" loading="lazy">
+          </a>
+          <a href="#" class="footer__payment-link">
+            <img src="{{ 'selo-boleto.jpg' | asset_url }}" alt="Boleto" width="50" height="20" loading="lazy">
+          </a>
+          <a href="#" class="footer__payment-link">
+            <img src="{{ 'selo-pix.jpg' | asset_url }}" alt="PIX" width="50" height="20" loading="lazy">
+          </a>
+        </div>
+        <div class="footer__security-badges" role="list" aria-label="Selos de segurança">
+          <a rel="nofollow" href="//www.shopify.com/pci-compliant?utm_source=secure&amp;utm_medium=shop" title="This online store is secured by Shopify" target="_blank" class="footer__security-link">
+            <img src="//cdn.shopify.com/s/images/badges/shopify-secure-badge-light-shadow.png" alt="Shopify secure badge" class="footer__security-badge">
+          </a>
+          <a href="#" class="footer__security-link">
+            <img src="{{ 'gsb-1.jpg' | asset_url }}" alt="Segurança" width="120" height="35" loading="lazy" class="footer__security-badge">
+          </a>
+        </div>
+      </div>
+    </div>
+
+    <div class="footer__bottom">
+      <div class="footer__bottom-content">
+        <div class="footer__copyright">
+          <p>&copy; {{ 'now' | date: '%Y' }} {{ shop.name }}. Todos os direitos reservados.</p>
+        </div>
+        <div class="footer__legal-links">
+          <a href="/pages/termos-de-uso" class="footer__legal-link">
+            Termos de Serviço
+          </a>
+          <a href="/pages/politicas-de-privacidade" class="footer__legal-link">
+            Política de Privacidade
+          </a>
+        </div>
+      </div>
+    </div>
+  </div>
+</footer>
+
+<script src="{{ 'footer.js' | asset_url }}" defer></script>
+
+{% schema %}
+{
+  "name": "Rodapé",
+  "max_blocks": 12,
+  "settings": [
+    {
+      "type": "header",
+      "content": "Logo e Informações de Contato"
+    },
+    {
+      "type": "checkbox",
+      "id": "show_logo_section",
+      "label": "Exibir logo e informações de contato",
+      "default": true
+    },
+    {
+      "type": "image_picker",
+      "id": "footer_logo",
+      "label": "Logo do rodapé"
+    },
+    {
+      "type": "richtext",
+      "id": "contact_info",
+      "label": "Informações de contato",
+      "info": "Texto adicional sobre a empresa ou contato"
+    },
+    {
+      "type": "text",
+      "id": "contact_phone",
+      "label": "Telefone"
+    },
+    {
+      "type": "text",
+      "id": "contact_email",
+      "label": "E-mail"
+    },
+    {
+      "type": "textarea",
+      "id": "contact_address",
+      "label": "Endereço"
+    },
+    {
+      "type": "header",
+      "content": "Menu de Navegação"
+    },
+    {
+      "type": "link_list",
+      "id": "footer_menu",
+      "label": "Menu do Rodapé",
+      "info": "Selecione um menu. Cada item do menu aparecerá como uma coluna no rodapé, com seus subitens listados abaixo."
+    },
+    {
+      "type": "header",
+      "content": "Newsletter"
+    },
+    {
+      "type": "checkbox",
+      "id": "show_newsletter",
+      "label": "Exibir newsletter",
+      "default": true
+    },
+    {
+      "type": "text",
+      "id": "newsletter_title",
+      "label": "Título da Newsletter",
+      "default": "Newsletter"
+    },
+    {
+      "type": "richtext",
+      "id": "newsletter_description",
+      "label": "Descrição da Newsletter",
+      "default": "<p>Cadastre-se para receber nossas novidades e promoções.</p>"
+    },
+    {
+      "type": "header",
+      "content": "Informações da Empresa"
+    },
+    {
+      "type": "checkbox",
+      "id": "show_company_info",
+      "label": "Exibir informações da empresa",
+      "default": true
+    },
+    {
+      "type": "text",
+      "id": "razao_social",
+      "label": "Razão Social"
+    },
+    {
+      "type": "text",
+      "id": "cnpj",
+      "label": "CNPJ"
+    },
+    {
+      "type": "header",
+      "content": "Formas de Pagamento"
+    },
+    {
+      "type": "checkbox",
+      "id": "show_payment_icons",
+      "label": "Exibir ícones de pagamento",
+      "default": true
+    },
+    {
+      "type": "header",
+      "content": "Redes Sociais"
+    },
+    {
+      "type": "checkbox",
+      "id": "show_social_icons",
+      "label": "Exibir ícones de redes sociais",
+      "default": true,
+      "info": "Os links são configurados em Configurações do Tema > Redes Sociais"
+    }
+  ],
+  "blocks": [
+    {
+      "type": "text",
+      "name": "Texto/Contato",
+      "settings": [
+        {
+          "type": "text",
+          "id": "title",
+          "label": "Título",
+          "default": "Contato"
+        },
+        {
+          "type": "richtext",
+          "id": "content",
+          "label": "Conteúdo",
+          "default": "<p>Informações de contato ou texto institucional.</p>"
+        },
+        {
+          "type": "text",
+          "id": "whatsapp",
+          "label": "WhatsApp",
+          "info": "Apenas números (ex: 5511999999999)"
+        },
+        {
+          "type": "text",
+          "id": "email",
+          "label": "E-mail"
+        },
+        {
+          "type": "text",
+          "id": "hours",
+          "label": "Horário de Atendimento"
+        }
+      ]
+    },
+    {
+      "type": "newsletter",
+      "name": "Newsletter",
+      "settings": [
+        {
+          "type": "text",
+          "id": "title",
+          "label": "Título",
+          "default": "Newsletter"
+        },
+        {
+          "type": "richtext",
+          "id": "description",
+          "label": "Descrição",
+          "default": "<p>Cadastre-se para receber nossas novidades e promoções.</p>"
+        }
+      ]
+    }
+  ],
+  "default": {
+    "settings": {
+      "show_company_info": true,
+      "show_payment_icons": true,
+      "show_social_icons": true
+    },
+    "blocks": [
+      {
+        "type": "text",
+        "settings": {
+          "title": "Contato",
+          "content": "<p>Entre em contato conosco</p>"
+        }
+      },
+      {
+        "type": "newsletter",
+        "settings": {
+          "title": "Newsletter",
+          "description": "<p>Cadastre-se para receber nossas novidades</p>"
+        }
+      }
+    ]
+  }
+}
+{% endschema %}

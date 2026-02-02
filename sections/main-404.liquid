@@ -1,0 +1,43 @@
+<section class="page-width page-content text-center">
+  {% comment %} INSERT_YOUR_CODE {% endcomment %}
+  <style>
+    .section-header.section-header--404 {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      .section-header__title {
+        @media (min-width: 1400px) {
+          font-size: 64px;
+        }
+      }
+
+      .section-header__subtitle {
+        @media (max-width: 768px) {
+          font-size: 24px;
+        }
+      }
+
+      .button{
+        margin-top: 24px;
+      }
+    }
+
+
+  </style>
+  <div class="section-header section-header--404">
+    <h1 class="section-header__title">404</h1>
+    <div class="section-header__content">
+      <h2 class="section-header__subtitle">{{ 'general.404.title' | t }}</h2>
+      <div class="rte text-spacing small">
+        {{ 'general.404.subtext_html' | t: url: routes.root_url }}
+      </div>
+    </div>
+  <a href="{{ routes.root_url }}" class="btn button">{{ 'general.404.back_to_home' | t }}</a>
+  </div>
+</section>
+
+{% schema %}
+{
+  "name": "t:sections.main-404.name"
+}
+{% endschema %}

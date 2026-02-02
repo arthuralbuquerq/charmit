@@ -1,0 +1,71 @@
+{% liquid
+  assign title = section.settings.title
+  assign text = section.settings.text
+%}
+
+{{ 'newsletter-2.css' | asset_url | stylesheet_tag }}
+
+<div class="newsletter-2 newsletter-2--{{ section.id }}">
+  <div class="newsletter-2__inner page-width">
+    <div class="newsletter-2__content">
+      <h2 class="newsletter-2__title">
+        {{ title | escape }}
+      </h2>
+      <div class="newsletter-2__text">
+        <span class="newsletter-2__text-content">
+          {{ text }}
+        </span>
+      </div>
+    </div>
+    <div class="newsletter-2__form">
+        {%- render 'newsletter-form--section', section_id: section.id, snippet_context: 'section' -%}
+      </div>
+  </div>
+</div>
+
+<script>
+  const currentUrl = decodeURIComponent(window.location.href)
+  console.log('currentUrl', currentUrl);
+  if (currentUrl.includes('newsletter&form_type=customer')) {
+    document.querySelector('.newsletter__subscribed-note').classList.add('active');
+  }
+</script>
+
+<style>
+  .newsletter__subscribed-note {
+    display: none;
+  }
+  .newsletter__subscribed-note.active {
+    display: block;
+  }
+</style>
+
+{% schema %}
+{
+  "name": "Newsletter",
+  "settings": [
+    {
+      "type": "text",
+      "id": "title",
+      "label": "Title",
+      "default": "Sign up and save"
+    },
+    {
+      "type": "richtext",
+      "id": "text",
+      "label": "Description",
+      "default": "<p>Subscribe to get special offers, free giveaways, and once-in-a-lifetime deals.</p>"
+    },
+    {
+      "type": "text",
+      "id": "button_label",
+      "label": "Button Label",
+    }
+  ],
+  "presets": [
+    {
+      "name": "Newsletter"
+    }
+  ]
+}
+{% endschema %}

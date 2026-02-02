@@ -1,0 +1,36 @@
+{%- liquid
+  assign cart_collection = collections[settings.cart_collection]
+  assign mobileScrollOnly = true
+  if location == 'drawer'
+    assign mobileScrollOnly = false
+  endif
+-%}
+
+{% assign cartItemsProductId = "--"%}
+
+{% for item in items %}
+  {% assign productID = item.product_id %}
+  {% assign cartItemsProductId = cartItemsProductId | append: productID | append: '--' %}
+{% endfor %}
+
+{%- if cart_collection != blank -%}
+  <div class="cart__item-row cart-recommendations" data-location="{{ location }}">
+    <div class="h3 h3--mobile cart__recommended-title">{{ 'cart.general.recommended_title' | t }}</div>
+    <div class="cart-recommendation-slider" 
+    {% if template.name == 'cart' %}
+    data-flickity='{ "cellAlign": "left", "contain": true , "pageDots": false }'
+    {% endif %}
+    >
+      {%- liquid
+        for product in cart_collection.products limit: 20
+          unless cartItemsProductId contains product.id
+            render 'product-grid-item', product: product
+            if settings.quick_shop_enable
+              render 'quick-shop-modal', product: product
+            endif
+          endunless
+        endfor
+      -%}
+    </div>
+  </div>
+{%- endif -%}

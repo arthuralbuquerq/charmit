@@ -1,0 +1,237 @@
+{%- liquid
+  assign products_to_show = section.settings.products_count | default: 6
+  assign related_product_ids = ''
+  assign related_products_count = 0
+  assign current_product_id = product.id | append: ''
+
+  comment
+    Buscar produtos relacionados das collections do produto atual
+    Excluir o produto atual da lista
+  endcomment
+
+  for collection in product.collections
+    if related_products_count >= products_to_show
+      break
+    endif
+
+    for related_product in collection.products
+      if related_products_count >= products_to_show
+        break
+      endif
+
+      assign related_product_id = related_product.id | append: ''
+      unless related_product_id == current_product_id
+        assign product_id_check = ',' | append: related_product_id | append: ','
+        unless related_product_ids contains product_id_check
+          if related_product.available
+            assign related_product_ids = related_product_ids | append: related_product_id | append: ','
+            assign related_products_count = related_products_count | plus: 1
+          endif
+        endunless
+      endunless
+    endfor
+  endfor
+
+  comment
+    Se não encontrou produtos suficientes, buscar de outras collections relacionadas
+  endcomment
+
+  if related_products_count < products_to_show
+    for tag in product.tags
+      if tag contains '_related'
+        assign include_collection_handle = tag | split: '_' | last
+        assign include_collection = collections[include_collection_handle]
+        if include_collection != empty and include_collection.products_count > 0
+          for related_product in include_collection.products
+            if related_products_count >= products_to_show
+              break
+            endif
+
+            assign related_product_id = related_product.id | append: ''
+            unless related_product_id == current_product_id
+              assign product_id_check = ',' | append: related_product_id | append: ','
+              unless related_product_ids contains product_id_check
+                if related_product.available
+                  assign related_product_ids = related_product_ids | append: related_product_id | append: ','
+                  assign related_products_count = related_products_count | plus: 1
+                endif
+              endunless
+            endunless
+          endfor
+        endif
+      endif
+    endfor
+  endif
+-%}
+
+{%- if related_products_count > 0 -%}
+  <div
+    class="custom-product-carousel section-related-products-carousel"
+    data-section-id="{{ section.id }}"
+    data-autoplay="{{ section.settings.autoplay }}"
+    data-autoplay-speed="{{ section.settings.autoplay_speed | default: 5 }}"
+  >
+    <div class="page-width">
+      {%- if section.settings.title != blank -%}
+        <div class="custom-product-carousel__header">
+          <h2 class="custom-product-carousel__title">
+            {{ section.settings.title }}
+          </h2>
+        </div>
+      {%- endif -%}
+
+      <div class="custom-product-carousel__container">
+        {%- comment -%} Arrows Desktop {%- endcomment -%}
+        <button
+          type="button"
+          class="custom-product-carousel__arrow custom-product-carousel__arrow--prev"
+          data-carousel-prev
+          aria-label="Anterior"
+        >
+          <svg width="36" height="36" viewBox="0 0 36 36" fill="none">
+            <path d="M13.5 9L22.5 18L13.5 27" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+          </svg>
+        </button>
+
+        <button
+          type="button"
+          class="custom-product-carousel__arrow custom-product-carousel__arrow--next"
+          data-carousel-next
+          aria-label="Próximo"
+        >
+          <svg width="36" height="36" viewBox="0 0 36 36" fill="none">
+            <path d="M13.5 9L22.5 18L13.5 27" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+          </svg>
+        </button>
+
+        <div class="blaze-slider custom-carousel" data-carousel>
+          <div class="blaze-container">
+            <div class="blaze-track-container">
+              <div class="blaze-track">
+                {%- liquid
+                  assign rendered_count = 0
+                -%}
+                {%- for collection in product.collections -%}
+                  {%- if rendered_count >= products_to_show -%}
+                    {%- break -%}
+                  {%- endif -%}
+                  {%- for related_product in collection.products -%}
+                    {%- if rendered_count >= products_to_show -%}
+                      {%- break -%}
+                    {%- endif -%}
+                    {%- assign related_product_id = related_product.id | append: '' -%}
+                    {%- unless related_product_id == current_product_id -%}
+                      {%- assign product_id_check = ',' | append: related_product_id | append: ',' -%}
+                      {%- if related_product_ids contains product_id_check and related_product.available -%}
+                        <div class="blaze-slide">
+                          {%- render 'custom-product-card',
+                            product: related_product,
+                            show_new_badge: section.settings.show_new_badge
+                          -%}
+                        </div>
+                        {%- assign rendered_count = rendered_count | plus: 1 -%}
+                      {%- endif -%}
+                    {%- endunless -%}
+                  {%- endfor -%}
+                {%- endfor -%}
+
+                {%- comment -%} Se ainda não renderizou produtos suficientes, buscar de collections relacionadas {%- endcomment -%}
+                {%- if rendered_count < products_to_show -%}
+                  {%- for tag in product.tags -%}
+                    {%- if tag contains '_related' -%}
+                      {%- assign include_collection_handle = tag | split: '_' | last -%}
+                      {%- assign include_collection = collections[include_collection_handle] -%}
+                      {%- if include_collection != empty and include_collection.products_count > 0 -%}
+                        {%- for related_product in include_collection.products -%}
+                          {%- if rendered_count >= products_to_show -%}
+                            {%- break -%}
+                          {%- endif -%}
+                          {%- assign related_product_id = related_product.id | append: '' -%}
+                          {%- unless related_product_id == current_product_id -%}
+                            {%- assign product_id_check = ',' | append: related_product_id | append: ',' -%}
+                            {%- if related_product_ids contains product_id_check and related_product.available -%}
+                              <div class="blaze-slide">
+                                {%- render 'custom-product-card',
+                                  product: related_product,
+                                  show_new_badge: section.settings.show_new_badge
+                                -%}
+                              </div>
+                              {%- assign rendered_count = rendered_count | plus: 1 -%}
+                            {%- endif -%}
+                          {%- endunless -%}
+                        {%- endfor -%}
+                      {%- endif -%}
+                    {%- endif -%}
+                  {%- endfor -%}
+                {%- endif -%}
+              </div>
+            </div>
+          </div>
+        </div>
+
+        {%- comment -%} Dots {%- endcomment -%}
+        <div class="custom-product-carousel__dots" data-carousel-dots>
+          {%- for i in (1..related_products_count) -%}
+            <span class="custom-product-carousel__dot{% if forloop.first %} is-active{% endif %}"></span>
+          {%- endfor -%}
+        </div>
+      </div>
+    </div>
+  </div>
+
+  {%- comment -%} Carregar JavaScript {%- endcomment -%}
+  <script src="{{ 'related-products-carousel.js' | asset_url }}" defer></script>
+{%- endif -%}
+
+{% schema %}
+{
+  "name": "Related Products Carousel",
+  "class": "section-related-products-carousel",
+  "settings": [
+    {
+      "type": "text",
+      "id": "title",
+      "label": "Título",
+      "default": "Produtos Relacionados"
+    },
+    {
+      "type": "range",
+      "id": "products_count",
+      "min": 3,
+      "max": 12,
+      "step": 1,
+      "label": "Número de produtos",
+      "default": 6
+    },
+    {
+      "type": "checkbox",
+      "id": "show_new_badge",
+      "label": "Mostrar badge 'NOVO'",
+      "default": false,
+      "info": "Produtos adicionados nos últimos 30 dias"
+    },
+    {
+      "type": "checkbox",
+      "id": "autoplay",
+      "label": "Autoplay",
+      "default": false
+    },
+    {
+      "type": "range",
+      "id": "autoplay_speed",
+      "min": 3,
+      "max": 10,
+      "step": 1,
+      "unit": "s",
+      "label": "Velocidade do autoplay",
+      "default": 5
+    }
+  ],
+  "presets": [
+    {
+      "name": "Carousel de Produtos Relacionados",
+      "category": "Produtos"
+    }
+  ]
+}
+{% endschema %}

@@ -1,0 +1,325 @@
+/* Custom Contact Form Styles */
+/* Melhorias de UI para o formulário de contato */
+
+.form-vertical {
+    max-width: 750px;
+    margin: 0 auto;
+    .custom-contact-input,
+    .custom-contact-textarea {
+        border-radius: 8px;
+        border: 1px solid #d1d5db;
+        padding: 14px 16px;
+        font-size: 16px;
+        line-height: 1.5;
+        transition: all 0.3s ease;
+        background-color: #ffffff;
+        color: #1f2937;
+
+        &::placeholder {
+            color: #9ca3af;
+            opacity: 1;
+        }
+
+        &:focus {
+            outline: none;
+            border-color: #3b82f6;
+            box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.1);
+        }
+
+        &:hover:not(:focus) {
+            border-color: #9ca3af;
+        }
+    }
+
+    .custom-contact-textarea {
+        min-height: 120px;
+        resize: vertical;
+        font-family: inherit;
+    }
+
+    label {
+        display: block;
+        margin-bottom: 8px;
+        font-weight: 500;
+        color: #374151;
+        font-size: 14px;
+    }
+
+    .grid {
+        margin-bottom: 20px;
+
+        .grid__item {
+            margin-bottom: 20px;
+
+            @media screen and (min-width: 768px) {
+                margin-bottom: 0;
+            }
+        }
+    }
+
+    .btn {
+        margin-top: 24px;
+        padding: 14px 32px;
+        border-radius: 8px;
+        font-weight: 500;
+        transition: all 0.3s ease;
+
+        &:hover {
+            transform: translateY(-1px);
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+        }
+
+        &:active {
+            transform: translateY(0);
+        }
+    }
+
+    @media screen and (max-width: 767px) {
+        .custom-contact-input,
+        .custom-contact-textarea {
+            padding: 12px 14px;
+            font-size: 16px; /* Previne zoom no iOS */
+        }
+    }
+
+    /* Mensagens de sucesso */
+    .note.note--success {
+        border-radius: 8px;
+        padding: 16px 20px;
+        margin-bottom: 24px;
+        background-color: #d1fae5;
+        border: 1px solid #10b981;
+        color: #065f46;
+        font-size: 15px;
+        line-height: 1.6;
+        display: flex;
+        align-items: center;
+        gap: 12px;
+
+        &::before {
+            content: "✓";
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            width: 24px;
+            height: 24px;
+            border-radius: 50%;
+            background-color: #10b981;
+            color: #ffffff;
+            font-weight: bold;
+            font-size: 14px;
+            flex-shrink: 0;
+        }
+
+        a {
+            color: #065f46;
+            text-decoration: underline;
+            font-weight: 500;
+
+            &:hover {
+                text-decoration: none;
+            }
+        }
+    }
+
+    /* Mensagens de erro */
+    .errors,
+    .form-error {
+        border-radius: 8px;
+        padding: 16px 20px;
+        margin-bottom: 24px;
+        background-color: #fee2e2;
+        border: 1px solid #ef4444;
+        color: #991b1b;
+        font-size: 15px;
+        line-height: 1.6;
+        position: relative;
+        padding-left: 48px;
+
+        &::before {
+            content: "✕";
+            position: absolute;
+            left: 16px;
+            top: 16px;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            width: 24px;
+            height: 24px;
+            border-radius: 50%;
+            background-color: #ef4444;
+            color: #ffffff;
+            font-weight: bold;
+            font-size: 14px;
+            flex-shrink: 0;
+        }
+
+        ul {
+            margin-top: 0;
+            margin-left: 0;
+            list-style: none;
+            padding-left: 0;
+
+            li {
+                margin-bottom: 8px;
+                padding-left: 0;
+
+                &:last-child {
+                    margin-bottom: 0;
+                }
+
+                &::before {
+                    content: "•";
+                    margin-right: 8px;
+                    font-weight: bold;
+                }
+            }
+        }
+
+        p {
+            margin: 0;
+        }
+
+        a {
+            color: #991b1b;
+            text-decoration: underline;
+            font-weight: 500;
+
+            &:hover {
+                text-decoration: none;
+            }
+        }
+    }
+}
+
+/* Estilos para o formulário dentro de tabs (tab-contact) */
+.collapsibles-wrapper {
+    .form-vertical {
+        max-width: 100%; /* Mantém largura total dentro de tabs */
+        .custom-contact-input,
+        .custom-contact-textarea {
+            border-radius: 8px;
+            border: 1px solid #d1d5db;
+            padding: 14px 16px;
+            font-size: 16px;
+            line-height: 1.5;
+            transition: all 0.3s ease;
+            background-color: #ffffff;
+            color: #1f2937;
+
+            &::placeholder {
+                color: #9ca3af;
+                opacity: 1;
+            }
+
+            &:focus {
+                outline: none;
+                border-color: #3b82f6;
+                box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.1);
+            }
+
+            &:hover:not(:focus) {
+                border-color: #9ca3af;
+            }
+        }
+
+        .custom-contact-textarea {
+            min-height: 120px;
+            resize: vertical;
+            font-family: inherit;
+        }
+
+        label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: 500;
+            color: #374151;
+            font-size: 14px;
+        }
+
+        /* Mensagens de sucesso dentro de tabs */
+        .note.note--success {
+            border-radius: 8px;
+            padding: 16px 20px;
+            margin-bottom: 24px;
+            background-color: #d1fae5;
+            border: 1px solid #10b981;
+            color: #065f46;
+            font-size: 15px;
+            line-height: 1.6;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+
+            &::before {
+                content: "✓";
+                display: inline-flex;
+                align-items: center;
+                justify-content: center;
+                width: 24px;
+                height: 24px;
+                border-radius: 50%;
+                background-color: #10b981;
+                color: #ffffff;
+                font-weight: bold;
+                font-size: 14px;
+                flex-shrink: 0;
+            }
+        }
+
+        /* Mensagens de erro dentro de tabs */
+        .errors,
+        .form-error {
+            border-radius: 8px;
+            padding: 16px 20px;
+            margin-bottom: 24px;
+            background-color: #fee2e2;
+            border: 1px solid #ef4444;
+            color: #991b1b;
+            font-size: 15px;
+            line-height: 1.6;
+            position: relative;
+            padding-left: 48px;
+
+            &::before {
+                content: "✕";
+                position: absolute;
+                left: 16px;
+                top: 16px;
+                display: inline-flex;
+                align-items: center;
+                justify-content: center;
+                width: 24px;
+                height: 24px;
+                border-radius: 50%;
+                background-color: #ef4444;
+                color: #ffffff;
+                font-weight: bold;
+                font-size: 14px;
+                flex-shrink: 0;
+            }
+
+            ul {
+                margin-top: 0;
+                margin-left: 0;
+                list-style: none;
+                padding-left: 0;
+
+                li {
+                    margin-bottom: 8px;
+                    padding-left: 0;
+
+                    &:last-child {
+                        margin-bottom: 0;
+                    }
+
+                    &::before {
+                        content: "•";
+                        margin-right: 8px;
+                        font-weight: bold;
+                    }
+                }
+            }
+        }
+    }
+}

@@ -1,0 +1,80 @@
+{%- comment -%}
+  Preview em Tempo Real - Mostra acessório + charms selecionados
+  Atualiza conforme seleção do usuário
+{%- endcomment -%}
+
+<div class="custom-bundle-preview" data-bundle-preview>
+  <div class="custom-bundle-preview__header">
+    <h3 class="custom-bundle-preview__title">Seu Kit</h3>
+    <button 
+      type="button" 
+      class="custom-bundle-preview__toggle"
+      data-preview-toggle
+      aria-label="Expandir/Recolher preview"
+    >
+      <svg width="20" height="20" viewBox="0 0 20 20" fill="none">
+        <path d="M5 7.5L10 12.5L15 7.5" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+      </svg>
+    </button>
+  </div>
+
+  <div class="custom-bundle-preview__content" data-preview-content aria-hidden="false">
+    {%- comment -%} Preview do Acessório {%- endcomment -%}
+    <div class="custom-bundle-preview__base" data-preview-base>
+      <div class="custom-bundle-preview__empty-state">
+        <svg width="64" height="64" viewBox="0 0 64 64" fill="none">
+          <circle cx="32" cy="32" r="30" stroke="currentColor" stroke-width="2" stroke-dasharray="4 4"/>
+          <path d="M32 20V32L40 36" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+        </svg>
+        <p class="custom-bundle-preview__empty-text">Escolha um acessório</p>
+      </div>
+    </div>
+
+    {%- comment -%} Preview dos Charms {%- endcomment -%}
+    <div class="custom-bundle-preview__charms" data-preview-charms>
+      <div class="custom-bundle-preview__charms-header">
+        <span class="custom-bundle-preview__charms-count" data-charms-count>0 charms</span>
+      </div>
+      <div class="custom-bundle-preview__charms-grid" data-charms-grid>
+        <div class="custom-bundle-preview__empty-state">
+          <p class="custom-bundle-preview__empty-text">Adicione charms ao seu kit</p>
+        </div>
+      </div>
+    </div>
+
+    {%- comment -%} Preview dos Itens Adicionais {%- endcomment -%}
+    <div class="custom-bundle-preview__additional" data-preview-additional>
+      <div class="custom-bundle-preview__additional-header">
+        <span class="custom-bundle-preview__additional-count" data-additional-count>0 itens</span>
+      </div>
+      <div class="custom-bundle-preview__additional-grid" data-additional-grid>
+        <div class="custom-bundle-preview__empty-state">
+          <p class="custom-bundle-preview__empty-text">Adicione itens opcionais ao seu kit</p>
+        </div>
+      </div>
+    </div>
+
+    {%- comment -%} Resumo de Preço {%- endcomment -%}
+    <div class="custom-bundle-preview__summary" data-preview-summary style="display: none;">
+      <div class="custom-bundle-preview__price-row">
+        <span class="custom-bundle-preview__price-label">Subtotal:</span>
+        <span class="custom-bundle-preview__price-subtotal" data-price-subtotal>R$ 0,00</span>
+      </div>
+      <div class="custom-bundle-preview__price-row custom-bundle-preview__price-row--discount" data-price-discount-row style="display: none;">
+        <span class="custom-bundle-preview__price-label">Desconto:</span>
+        <span class="custom-bundle-preview__price-discount-wrapper">
+          <span class="custom-bundle-preview__price-discount" data-price-discount>-R$ 0,00</span>
+          <span class="custom-bundle-preview__price-discount-percent" data-price-discount-percent>(0%)</span>
+        </span>
+      </div>
+      <div class="custom-bundle-preview__price-row custom-bundle-preview__price-row--total">
+        <span class="custom-bundle-preview__price-label">Total:</span>
+        <span class="custom-bundle-preview__price-total" data-price-total>R$ 0,00</span>
+      </div>
+      <div class="custom-bundle-preview__price-row custom-bundle-preview__price-row--pix">
+        <span class="custom-bundle-preview__price-label">ou à vista no <strong>PIX</strong>:</span>
+        <span class="custom-bundle-preview__price-pix" data-price-pix>R$ 0,00</span>
+      </div>
+    </div>
+  </div>
+</div>

@@ -1,0 +1,187 @@
+{%- comment -%}
+  Custom Product Card - Design moderno baseado no Figma (Ada Nutracêuticos)
+  Parâmetros:
+    - product: product object
+    - show_new_badge: boolean (opcional)
+{%- endcomment -%}
+
+{%- liquid
+  assign pix_discount = settings.cart_pix_discount | default: 5 | times: 0.01
+  assign pix_multiplier = 1.0 | minus: pix_discount
+  assign product_installments = settings.cart_product_installments | default: 3
+  
+  assign on_sale = false
+  if product.compare_at_price > product.price
+    assign on_sale = true
+    assign discount_percent = product.compare_at_price | minus: product.price | times: 100.0 | divided_by: product.compare_at_price | round
+  endif
+  
+  assign pix_price = product.price | times: pix_multiplier
+  assign installment_price = product.price | divided_by: product_installments
+-%}
+
+<div class="custom-product-card" data-product-id="{{ product.id }}" id="product-card-{{ product.id }}-{{ product.selected_or_first_available_variant.id }}">
+  <div class="custom-product-card__image-wrapper">
+    {%- liquid
+      assign estilo_raw = blank
+      assign style_badges_array = blank | split: ','
+      
+      if product.metafields.custom.estilo.value != blank
+        assign estilo_raw = product.metafields.custom.estilo.value
+      elsif product.metafields.custom.estilo != blank
+        assign estilo_raw = product.metafields.custom.estilo
+      endif
+      
+      if estilo_raw != blank
+        assign style_badges_array = estilo_raw | split: ','
+      endif
+    -%}
+    
+    {%- liquid
+      assign badge_position = settings.product_style_badge_position | default: 'top'
+      assign badge_alignment = settings.product_style_badge_alignment | default: 'left'
+      
+      assign badge_position_class = 'custom-product-card__badges--top'
+      if badge_position == 'bottom'
+        assign badge_position_class = 'custom-product-card__badges--bottom'
+      endif
+      
+      assign badge_alignment_class = 'custom-product-card__badges--left'
+      if badge_alignment == 'center'
+        assign badge_alignment_class = 'custom-product-card__badges--center'
+      elsif badge_alignment == 'right'
+        assign badge_alignment_class = 'custom-product-card__badges--right'
+      endif
+    -%}
+    
+    {%- if show_new_badge or style_badges_array.size > 0 -%}
+      <div class="custom-product-card__badges {{ badge_position_class }} {{ badge_alignment_class }}">
+        {%- if show_new_badge -%}
+          <span class="custom-product-card__badge custom-product-card__badge--new">
+            NOVO
+          </span>
+        {%- endif -%}
+        {%- if style_badges_array.size > 0 -%}
+          {%- liquid
+            assign badge_text_color = '#ffffff'
+            if settings.product_style_badge_text_color == 'black'
+              assign badge_text_color = '#000000'
+            endif
+          -%}
+          {%- for style_item in style_badges_array -%}
+            {%- liquid
+              assign style_item_trimmed = style_item | strip
+              assign style_badge = blank
+              assign style_colors = '#6b6b6b'
+              
+              if style_item_trimmed != blank
+                assign estilo_parts = style_item_trimmed | split: ' #'
+                if estilo_parts.size > 1
+                  assign style_badge = estilo_parts[0] | strip
+                  assign style_colors = '#' | append: estilo_parts[1] | strip
+                else
+                  assign estilo_parts_alt = style_item_trimmed | split: '#'
+                  if estilo_parts_alt.size > 1
+                    assign style_badge = estilo_parts_alt[0] | strip
+                    assign style_colors = '#' | append: estilo_parts_alt[1] | strip
+                  else
+                    assign style_badge = style_item_trimmed
+                    assign style_colors = '#6b6b6b'
+                  endif
+                endif
+              endif
+            -%}
+            {%- if style_badge != blank -%}
+              <span 
+                class="custom-product-card__badge custom-product-card__badge--style"
+                style="background-color: {{ style_colors }}; color: {{ badge_text_color }};"
+              >
+                {{ style_badge }}
+              </span>
+            {%- endif -%}
+          {%- endfor -%}
+        {%- endif -%}
+      </div>
+    {%- endif -%}
+    
+    <button 
+      title="Add to wishlist" 
+      aria-label="Add to wishlist" 
+      class="st-wishlist-button" 
+      type="button" 
+      data-type="product-card" 
+      data-handle="{{ product.handle }}"
+    ></button>
+    
+    <a href="{{ product.url }}" class="custom-product-card__image-link">
+      {%- if product.featured_image -%}
+        <img 
+          class="custom-product-card__image lazyload"
+          data-src="{{ product.featured_image | img_url: '400x' }}"
+          data-widths="[180, 360, 540, 720]"
+          data-aspectratio="{{ product.featured_image.aspect_ratio }}"
+          data-sizes="auto"
+          alt="{{ product.featured_image.alt | default: product.title | escape }}"
+        >
+      {%- else -%}
+        {{ 'product-1' | placeholder_svg_tag: 'placeholder-svg' }}
+      {%- endif -%}
+    </a>
+  </div>
+
+  <div class="custom-product-card__info">
+    <a href="{{ product.url }}" class="custom-product-card__title">
+      {{ product.title }}
+    </a>
+
+    <div class="custom-product-card__pricing">
+      {%- comment -%} Linha 1: Compare at price + Preço do produto {%- endcomment -%}
+      <div class="custom-product-card__price-row">
+        {%- if on_sale -%}
+          <p class="custom-product-card__compare-price">
+            {{ product.compare_at_price | money_without_trailing_zeros }}
+          </p>
+        {%- endif -%}
+        <p class="custom-product-card__price">
+          {{ product.price | money_without_trailing_zeros }}
+        </p>
+      </div>
+
+      {%- comment -%} Linha 2: Preço no PIX {%- endcomment -%}
+      <div class="custom-product-card__pix-price-row">
+        <p class="custom-product-card__pix-price">
+          {{ pix_price | money_without_trailing_zeros }} no PIX
+        </p>
+        {%- if pix_discount_percent > 0 -%}
+          <span class="custom-product-card__pix-discount-badge">-{{ pix_discount_percent }}%</span>
+        {%- endif -%}
+      </div>
+
+      {%- comment -%} Parcelamento {%- endcomment -%}
+      <div class="custom-product-card__payment-info">
+        <p class="custom-product-card__installment-text">
+          ou até {{ product_installments }}x de {{ installment_price | money_without_trailing_zeros }} sem juros
+        </p>
+      </div>
+    </div>
+  </div>
+
+  {%- if product.variants.size > 1 and product.available -%}
+    <a 
+      href="{{ product.url }}" 
+      class="custom-product-card__buy-btn custom-product-card__buy-btn--link"
+    >
+      Ver Opções
+    </a>
+  {%- else -%}
+    <button 
+      type="button" 
+      class="custom-product-card__buy-btn"
+      onclick="quickAddToCart(this, event)"
+      data-id="{{ product.selected_or_first_available_variant.id }}"
+      {% unless product.available %}disabled{% endunless %}
+    >
+      {% if product.available %}Adicionar ao Carrinho{% else %}Esgotado{% endif %}
+    </button>
+  {%- endif -%}
+</div>

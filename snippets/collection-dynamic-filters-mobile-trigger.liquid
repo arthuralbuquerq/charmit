@@ -1,0 +1,27 @@
+{% comment %}
+  - current_filter_size: Number of active filters
+{% endcomment %}
+
+<div class="collection-filter__item collection-filter__item--dynamic-filters small--show">
+
+  <button
+    type="button"
+    class="collection-dynamic-filters__mobile-trigger"
+    id="CollectionDynamicFiltersMobileTrigger"
+    aria-label="Abrir filtros"
+    style="margin-bottom: 12px;"
+  >
+    <svg aria-hidden="true" focusable="false" role="presentation" class="icon icon-filter" viewBox="0 0 64 64">
+      <path d="M48 42h10"/>
+      <path d="M48 42a5 5 0 1 1-5-5 5 5 0 0 1 5 5z"/>
+      <path d="M7 42h31"/>
+      <path d="M16 22H6"/>
+      <path d="M16 22a5 5 0 1 1 5 5 5 5 0 0 1-5-5z"/>
+      <path d="M57 22H26"/>
+    </svg>
+    <span>Filtros</span>
+  </button>
+  <div class='product-grid-header__sort-and-results-wrapper'>
+    {% render 'sort-options', sort_by: params.sort_by, use_select: true %}
+  </div>
+</div>

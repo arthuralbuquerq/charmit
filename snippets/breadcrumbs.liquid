@@ -1,0 +1,200 @@
+{% if settings.show_breadcrumbs %}
+
+{% unless template.name == 'index' or template.name == 'cart' %}
+  <nav class="breadcrumb" role="navigation" aria-label="breadcrumbs">
+    <a href="{{ routes.root_url }}" title="{{ 'general.breadcrumbs.home_link_title' | t }}">{{ 'general.breadcrumbs.home' | t }}</a>
+
+    {% if template.name == 'product' %}
+
+      {%- liquid
+        assign current_collection = collection
+        if current_collection == blank and product.collections.size > 0
+          assign lang_code_string = request.locale.iso_code | prepend: '/' | downcase
+          assign found_collection = blank
+          
+          for product_collection in product.collections
+            for link in linklists.main-menu.links
+              if link.url contains '/collections/'
+                assign link_handle = link.url | remove: '/collections/' | remove: lang_code_string | remove: '/' | strip
+                if link_handle == product_collection.handle
+                  assign found_collection = product_collection
+                  break
+                endif
+              endif
+              
+              for sub_link in link.links
+                if sub_link.url contains '/collections/'
+                  assign sub_link_handle = sub_link.url | remove: '/collections/' | remove: lang_code_string | remove: '/' | strip
+                  if sub_link_handle == product_collection.handle
+                    assign found_collection = product_collection
+                    break
+                  endif
+                endif
+              endfor
+              
+              if found_collection != blank
+                break
+              endif
+            endfor
+            
+            if found_collection != blank
+              break
+            endif
+          endfor
+          
+          if found_collection != blank
+            assign current_collection = found_collection
+          elsif product.collections.size > 0
+            assign current_collection = product.collections.first
+          endif
+        endif
+      -%}
+
+      {% if current_collection %}
+        {%- liquid
+          assign parent_collection = blank
+          assign current_collection_link = blank
+          assign lang_code_string = request.locale.iso_code | prepend: '/' | downcase
+          assign collection_handle_normalized = current_collection.handle
+          
+          for link in linklists.main-menu.links
+            if link.url contains '/collections/'
+              assign link_handle = link.url | remove: '/collections/' | remove: lang_code_string | remove: '/' | strip
+              if link_handle == collection_handle_normalized
+                assign current_collection_link = link
+                break
+              endif
+            endif
+            
+            for sub_link in link.links
+              if sub_link.url contains '/collections/'
+                assign sub_link_handle = sub_link.url | remove: '/collections/' | remove: lang_code_string | remove: '/' | strip
+                if sub_link_handle == collection_handle_normalized
+                  assign current_collection_link = sub_link
+                  assign parent_collection = link
+                  break
+                endif
+              endif
+            endfor
+            
+            if current_collection_link != blank
+              break
+            endif
+          endfor
+        -%}
+
+        {%- if parent_collection != blank and parent_collection.url contains '/collections/' -%}
+          <span class="breadcrumb__divider" aria-hidden="true">/</span>
+          {{ parent_collection.title | link_to: parent_collection.url }}
+        {%- endif -%}
+
+        <span class="breadcrumb__divider" aria-hidden="true">/</span>
+
+        {% if current_collection.handle %}
+          {% capture url %}{{ routes.collections_url }}/{{ current_collection.handle }}{% endcapture %}
+          {{ current_collection.title | link_to: url }}
+        {% endif %}
+      {% endif %}
+
+      <span class="breadcrumb__divider" aria-hidden="true">/</span>
+      <span>{{ product.title }}</span>
+
+    {% elsif template.name == 'collection' and collection.handle %}
+      {%- liquid
+        assign parent_collection = blank
+        assign current_collection_link = blank
+        assign lang_code_string = request.locale.iso_code | prepend: '/' | downcase
+        assign collection_handle_normalized = collection.handle
+        
+        for link in linklists.main-menu.links
+          if link.url contains '/collections/'
+            assign link_handle = link.url | remove: '/collections/' | remove: lang_code_string | remove: '/' | strip
+            if link_handle == collection_handle_normalized
+              assign current_collection_link = link
+              break
+            endif
+          endif
+          
+          for sub_link in link.links
+            if sub_link.url contains '/collections/'
+              assign sub_link_handle = sub_link.url | remove: '/collections/' | remove: lang_code_string | remove: '/' | strip
+              if sub_link_handle == collection_handle_normalized
+                assign current_collection_link = sub_link
+                assign parent_collection = link
+                break
+              endif
+            endif
+          endfor
+          
+          if current_collection_link != blank
+            break
+          endif
+        endfor
+      -%}
+
+      {%- if parent_collection != blank and parent_collection.url contains '/collections/' -%}
+        <span class="breadcrumb__divider" aria-hidden="true">/</span>
+        {{ parent_collection.title | link_to: parent_collection.url }}
+      {%- endif -%}
+
+      <span class="breadcrumb__divider" aria-hidden="true">/</span>
+
+      {% if current_tags %}
+        {% capture url %}{{ routes.collections_url }}/{{ collection.handle }}{% endcapture %}
+        {{ collection.title | link_to: url }}
+
+        <span class="breadcrumb__divider" aria-hidden="true">/</span>
+
+        {% for tag in current_tags %}
+          {% if tag contains "_" %}{%- assign tag_starts_with = tag | slice: 0 -%}{% if tag_starts_with == "_" %}{% if tag_count %}{%- assign tag_count = tag_count | minus: 1 | at_least: 0 -%}{% endif %}{% continue %}{% endif %}{% endif %}
+          {% assign tag_name = tag | strip %}
+          {% assign tag_text = tag_name | capitalize %}
+          <span>{{ tag_text }}</span>
+
+          {% unless forloop.last %}
+            <span class="breadcrumb__divider" aria-hidden="true">+</span>
+          {% endunless %}
+
+        {% endfor %}
+      {% else %}
+        <span>{{ collection.title }}</span>
+      {% endif %}
+
+    {% elsif template.name == 'blog' %}
+
+      <span class="breadcrumb__divider" aria-hidden="true">/</span>
+      {% if current_tags %}
+        {{ blog.title | link_to: blog.url }}
+        <span class="breadcrumb__divider" aria-hidden="true">/</span>
+        <span>{{ current_tags | join: " + " }}</span>
+      {% else %}
+        <span>{{ blog.title }}</span>
+      {% endif %}
+
+    {% elsif template.name == 'article' %}
+
+      <span class="breadcrumb__divider" aria-hidden="true">/</span>
+      {{ blog.title | link_to: blog.url }}
+      <span class="breadcrumb__divider" aria-hidden="true">/</span>
+      <span>{{ article.title }}</span>
+
+    {% elsif template.name == 'page' %}
+
+      <span class="breadcrumb__divider" aria-hidden="true">/</span>
+      <span>{{ page.title }}</span>
+
+    {% elsif template.name == 'search' %}
+
+      <span class="breadcrumb__divider" aria-hidden="true">/</span>
+      <span>{{ page_title | replace: '*', '' }}</span>
+
+    {% else %}
+
+      <span class="breadcrumb__divider" aria-hidden="true">/</span>
+      <span>{{ page_title }}</span>
+
+    {% endif %}
+  </nav>
+{% endunless %}
+
+{% endif %}

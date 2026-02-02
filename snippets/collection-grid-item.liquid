@@ -1,0 +1,108 @@
+{%- liquid
+  unless grid_item_width
+    assign grid_item_width = 'small--one-third medium-up--one-sixth'
+  endunless
+
+  assign collection_link = collection.url
+  if block.settings.title != blank
+    assign title_output = block.settings.title
+  else
+    if collection.empty?
+      assign title_output = 'home_page.onboarding.collection_title' | t
+      assign collection_link = '/collections/all'
+    elsif collection_title
+      assign title_output = collection_title
+    else
+      assign title_output = collection.title | escape
+    endif
+  endif
+
+  # Badge settings
+  assign show_badge = false
+  assign badge_text = ''
+  assign badge_type = 'default'
+  if block.settings.badge_text != blank
+    assign show_badge = true
+    assign badge_text = block.settings.badge_text
+    assign badge_type = block.settings.badge_type | default: 'default'
+  endif
+
+  # Description settings
+  assign show_description = false
+  assign description_text = ''
+  if block.settings.show_product_count and collection.products_count > 0
+    assign show_description = true
+    if collection.products_count == 1
+      assign description_text = collection.products_count | append: ' produto'
+    else
+      assign description_text = collection.products_count | append: ' produtos'
+    endif
+  elsif block.settings.description != blank
+    assign show_description = true
+    assign description_text = block.settings.description
+  endif
+
+  # CTA settings
+  assign cta_text = block.settings.cta_text | default: 'Ver coleção'
+-%}
+
+<div class="grid-item" {{ block.shopify_attributes }}>
+  <a href="{{ collection_link }}" class="collection-item collection-item--enhanced">
+    {%- liquid
+      if settings.collection_grid_image == 'collection' and collection.image
+        assign collection_image = collection.image
+        assign using_collection_image = true
+      else
+        assign collection_image = collection.products.first.featured_media.preview_image
+        assign using_collection_image = false
+      endif
+    -%}
+
+    <div class="collection-image-wrap collection-image--{{ settings.collection_grid_shape }}">
+      {%- if collection.empty? -%}
+        {%- capture placeholder -%}collection-{% cycle 1, 2, 3, 4, 5, 6 %}{%- endcapture -%}
+        <div class="collection-image collection-image--placeholder">
+          {{ placeholder | placeholder_svg_tag: 'placeholder-svg' }}
+        </div>
+      {%- else -%}
+        <div class="collection-image{% if using_collection_image %} collection-image--is-collection{% endif %} image-wrap">
+          {%- assign img_url = collection_image | img_url: '1x1' | replace: '_1x1.', '_{width}x.' -%}
+          <img
+            class="lazyload"
+            src=""
+            data-src="{{ img_url }}"
+            data-aspectratio="{{ collection_image.aspect_ratio }}"
+            data-widths="[720, 900, 1080]"
+            data-sizes="auto"
+            alt="{{ collection_image.alt | escape }}"
+          >
+
+          <noscript>
+            <img
+              class="lazyloaded"
+              src="{{ collection_image | img_url: '400x' }}"
+              alt="{{ collection_image.alt | escape }}"
+            >
+          </noscript>
+        </div>
+      {%- endif -%}
+
+      {%- comment -%} Badge overlay {%- endcomment -%}
+      {%- if show_badge -%}
+        <span class="collection-item__badge collection-item__badge--{{ badge_type }}">{{ badge_text }}</span>
+      {%- endif -%}
+
+      {%- comment -%} Hover overlay with CTA {%- endcomment -%}
+      <div class="collection-item__overlay">
+        <span class="collection-item__cta">{{ cta_text }}</span>
+      </div>
+    </div>
+
+    <div class="collection-item__content">
+      <span class="collection-item__title">{{ title_output }}</span>
+      {%- if show_description -%}
+        <span class="collection-item__description">{{ description_text }}</span>
+      {%- endif -%}
+    </div>
+  </a>
+</div>

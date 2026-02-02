@@ -1,0 +1,90 @@
+{% schema %}
+{
+  "name": "qc-richtext-common",
+  "settings": [
+    {
+      "id": "children_doc",
+      "type": "html",
+      "label": "children_doc"
+    },
+    {
+      "id": "settings_fullWidth",
+      "type": "checkbox",
+      "label": "settings_fullWidth"
+    },
+    {
+      "id": "settings_top",
+      "type": "number",
+      "label": "settings_top"
+    },
+    {
+      "id": "settings_bottom",
+      "type": "number",
+      "label": "settings_bottom"
+    },
+    {
+      "id": "settings_widthRatio",
+      "type": "number",
+      "label": "settings_widthRatio"
+    },
+    {
+      "id": "settings_background_type",
+      "type": "textarea",
+      "label": "settings_background_type"
+    },
+    {
+      "id": "settings_background_config_color",
+      "type": "textarea",
+      "label": "settings_background_config_color"
+    },
+    {
+      "id": "settings_background_config_src",
+      "type": "textarea",
+      "label": "settings_background_config_src"
+    },
+    {
+      "id": "settings_background_config_parallax",
+      "type": "checkbox",
+      "label": "settings_background_config_parallax"
+    },
+    {
+      "id": "settings_background_config_overlay",
+      "type": "checkbox",
+      "label": "settings_background_config_overlay"
+    },
+    {
+      "id": "settings_background_config_overlayStyle",
+      "type": "textarea",
+      "label": "settings_background_config_overlayStyle"
+    }
+  ]
+}
+{% endschema %}
+<div class="qc-block-grid">
+  <section
+    style="padding-top: {{ section.settings.settings_top }}rem;padding-bottom: {{ section.settings.settings_bottom }}rem;background: {{ section.settings.settings_background_config_color }};"
+  >
+    <div class="{% if section.settings.settings_fullWidth %}container-fluid{% else %}container{% endif %}">
+      <div class="row align-items-center">
+        <div class="content">
+          <div class="row justify-content-center">
+            <div
+              class="col-md-12 col-lg-{{ section.settings.settings_widthRatio }}"
+            >
+              <div class="ProseMirror">{{ section.settings.children_doc }}</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+</div>
+<style>
+.cid-wishxfz .content {
+  text-align: left;
+}
+.ProseMirror .image-extension-wrapper img {
+  width: 100%;
+  height: auto;
+}
+</style>

@@ -1,0 +1,201 @@
+/**
+ * Category Icons Promo Section Styles
+ * Three horizontal blocks with icons/GIFs and text labels
+ */
+
+.category-icons-promo {
+  width: 100%;
+  position: relative;
+}
+
+.category-icons-promo__container {
+  width: 100%;
+  margin: 0 auto;
+}
+
+.category-icons-promo__grid {
+  display: flex;
+  flex-direction: row;
+  align-items: stretch;
+  justify-content: space-between;
+  position: relative;
+  width: 100%;
+  gap: 0;
+  min-height: 250px;
+}
+
+/* Category Items */
+.category-icons-promo__item {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  position: relative;
+  padding: 30px 20px;
+  min-height: 250px;
+}
+
+.category-icons-promo__link {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  text-decoration: none;
+  color: inherit;
+  transition: opacity 0.3s ease;
+}
+
+.category-icons-promo__link:hover {
+  opacity: 0.7;
+  text-decoration: none;
+}
+
+.category-icons-promo__content {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 16px;
+  width: 100%;
+}
+
+/* Icon/GIF Wrapper */
+.category-icons-promo__icon-wrapper {
+  position: relative;
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.category-icons-promo__icon {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  max-width: 200px;
+  height: auto;
+}
+
+.category-icons-promo__icon--desktop {
+  display: block;
+}
+
+.category-icons-promo__icon--mobile {
+  display: none;
+}
+
+.category-icons-promo__image {
+  width: 100%;
+  height: auto;
+  max-width: 200px;
+  object-fit: contain;
+  display: block;
+}
+
+.category-icons-promo__icon .placeholder-svg {
+  width: 200px;
+  height: 200px;
+  background-color: #f0f0f0;
+  border-radius: 8px;
+}
+
+/* Text Label */
+.category-icons-promo__text {
+  font-family: var(--typeHeaderPrimary, 'Jost', sans-serif);
+  font-weight: 700;
+  font-size: 18px;
+  line-height: 1.4;
+  color: #000000;
+  text-align: center;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  margin: 0;
+  word-break: break-word;
+}
+
+/* Empty State */
+.category-icons-promo__empty {
+  text-align: center;
+  padding: 60px 20px;
+  color: #666666;
+}
+
+.category-icons-promo__empty p {
+  margin: 0;
+  font-family: var(--typeBasePrimary, 'Poppins', sans-serif);
+  font-size: 16px;
+}
+
+/* Responsive Styles */
+@media (max-width: 1024px) {
+  .category-icons-promo__item {
+    padding: 16px;
+    min-height: 180px;
+  }
+
+  .category-icons-promo__icon {
+    max-width: 160px;
+  }
+
+  .category-icons-promo__image {
+    max-width: 160px;
+  }
+
+  .category-icons-promo__text {
+    font-size: 16px;
+  }
+}
+
+@media (max-width: 768px) {
+
+  .category-icons-promo__item {
+    width: 100%;
+    padding: 24px 20px;
+    min-height: auto;
+  }
+
+  .category-icons-promo__icon--desktop {
+    display: none;
+  }
+
+  .category-icons-promo__icon--mobile {
+    display: block;
+  }
+
+  .category-icons-promo__icon {
+    max-width: 150px;
+  }
+
+  .category-icons-promo__image {
+    max-width: 150px;
+  }
+
+  .category-icons-promo__content {
+    gap: 12px;
+  }
+
+  .category-icons-promo__text {
+    font-size: 15px;
+  }
+}
+
+@media (max-width: 500px) {
+  .category-icons-promo__item {
+    padding: 20px 16px;
+  }
+
+  .category-icons-promo__icon {
+    max-width: 120px;
+  }
+
+  .category-icons-promo__image {
+    max-width: 120px;
+  }
+
+  .category-icons-promo__text {
+    font-size: 14px;
+  }
+}

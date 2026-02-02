@@ -1,0 +1,808 @@
+{% comment %}
+  - collection: Liquid collection object
+  - priority_filters: Array of filter labels to prioritize
+  - enable_color_swatches: Boolean to enable color swatches
+{% endcomment %}
+
+{%- liquid
+  assign current_filter_size = 0
+  for filter in collection.filters
+    assign current_filter_size = current_filter_size | plus: filter.active_values.size
+  endfor
+
+  assign priority_filter_labels = priority_filters | map: 'strip' | map: 'downcase'
+-%}
+
+<div class="collection-dynamic-filters__wrapper">
+  <!-- Desktop: Filtros horizontais sticky -->
+  <div class="collection-dynamic-filters__bar medium-up--show">
+    <div class="page-width">
+      <div class="collection-dynamic-filters__inner">
+        <!-- Filtros prioritários -->
+        <div class="collection-dynamic-filters__filters">
+          <form class="collection-dynamic-filters__form" id="CollectionDynamicFiltersForm">
+            {%- liquid
+              assign has_priority_filters = false
+
+              if priority_filter_labels.size > 0
+                for filter in collection.filters
+                  assign filter_label_downcase = filter.label | downcase
+                  for priority_label in priority_filter_labels
+                    if filter_label_downcase == priority_label
+                      assign has_priority_filters = true
+                      break
+                    endif
+                  endfor
+                  if has_priority_filters
+                    break
+                  endif
+                endfor
+              endif
+            -%}
+
+            {%- for filter in collection.filters -%}
+              {%- liquid
+                assign filter_label_downcase = filter.label | downcase
+                assign should_show = true
+
+                if priority_filter_labels.size > 0 and has_priority_filters
+                  assign is_priority = false
+                  for priority_label in priority_filter_labels
+                    if filter_label_downcase == priority_label
+                      assign is_priority = true
+                      break
+                    endif
+                  endfor
+                  assign should_show = is_priority
+                endif
+              -%}
+
+              {%- if should_show -%}
+                {%- liquid
+                  assign filter_id = 'filter-' | append: filter.label | handleize
+                  assign active_count = filter.active_values.size
+                -%}
+                <div
+                  class="collection-dynamic-filters__filter-group"
+                  data-filter-type="{{ filter.type }}"
+                  data-filter-id="{{ filter_id }}"
+                >
+                  <button
+                    type="button"
+                    class="collection-dynamic-filters__filter-trigger{% if active_count > 0 %} has-active{% endif %}"
+                    data-filter-trigger="{{ filter_id }}"
+                    aria-expanded="false"
+                    aria-controls="{{ filter_id }}-dropdown"
+                  >
+                    <span class="collection-dynamic-filters__filter-label-text">{{ filter.label }}</span>
+                    {%- if active_count > 0 -%}
+                      <span class="collection-dynamic-filters__filter-count">({{ active_count }})</span>
+                    {%- endif -%}
+                    <svg
+                      class="collection-dynamic-filters__filter-chevron"
+                      width="12"
+                      height="12"
+                      viewBox="0 0 12 12"
+                      fill="none"
+                      xmlns="http://www.w3.org/2000/svg"
+                    >
+                      <path d="M3 4.5L6 7.5L9 4.5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+                    </svg>
+                  </button>
+
+                  <div
+                    class="collection-dynamic-filters__filter-dropdown"
+                    id="{{ filter_id }}-dropdown"
+                    data-filter-dropdown="{{ filter_id }}"
+                  >
+                    <div class="collection-dynamic-filters__filter-dropdown-content">
+                      <div class="collection-dynamic-filters__filter-options">
+                        {%- case filter.type -%}
+                          {%- when 'list' -%}
+                            {%- liquid
+                              assign is_color = false
+                              assign swatch_file_extension = 'png'
+                              if enable_color_swatches
+                                assign swatch_trigger = 'products.general.color_swatch_trigger' | t | downcase
+                                if filter_label_downcase contains swatch_trigger or filter_label_downcase contains 'cor' or filter_label_downcase contains 'color' or filter_label_downcase contains 'colour'
+                                  assign is_color = true
+                                endif
+                              endif
+                            -%}
+
+                            <div class="collection-dynamic-filters__options{% if is_color %} collection-dynamic-filters__options--swatches{% endif %}">
+                              {%- for filter_value in filter.values -%}
+                                {%- if filter_value.count > 0 -%}
+                                  {%- liquid
+                                    assign color_file_name = filter_value.label | handle | append: '.' | append: swatch_file_extension
+                                    assign color_image = color_file_name | file_img_url: '50x50' | prepend: 'https:' | split: '?' | first
+                                    assign color_swatch_fallback = filter_value.label | split: ' ' | last | handle
+                                  -%}
+
+                                  <label class="collection-dynamic-filters__option{% if filter_value.active %} is-active{% endif %}{% if is_color %} collection-dynamic-filters__option--swatch{% endif %}">
+                                    <input
+                                      type="checkbox"
+                                      class="collection-dynamic-filters__checkbox"
+                                      name="{{ filter_value.param_name }}"
+                                      value="{{ filter_value.value }}"
+                                      {% if filter_value.active %}
+                                        checked
+                                      {% endif %}
+                                      data-filter-value="{{ filter_value.value | escape }}"
+                                    >
+                                    {%- if is_color -%}
+                                      <span
+                                        class="collection-dynamic-filters__swatch"
+                                        title="{{ filter_value.label }}"
+                                        style="background-color: {{ color_swatch_fallback }};{% if images[color_file_name] != blank %} background-image: url({{ color_image }});{% endif %}"
+                                      >
+                                        <span class="visually-hidden">{{ filter_value.label }}</span>
+                                      </span>
+                                    {%- else -%}
+                                      {%- liquid
+                                        assign label_text = filter_value.label
+                                        assign label_color = blank
+                                        
+                                        comment
+                                          Detectar se o label contém código de cor (# seguido de 6 caracteres hex)
+                                        endcomment
+                                        if label_text contains ' #'
+                                          assign label_parts = label_text | split: ' #'
+                                          if label_parts.size > 1
+                                            assign label_text = label_parts[0] | strip
+                                            assign color_code = label_parts[1] | strip
+                                            if color_code.size == 6
+                                              assign label_color = '#' | append: color_code
+                                            endif
+                                          endif
+                                        elsif label_text contains '#'
+                                          assign label_parts_alt = label_text | split: '#'
+                                          if label_parts_alt.size > 1
+                                            assign label_text = label_parts_alt[0] | strip
+                                            assign color_code = label_parts_alt[1] | strip
+                                            if color_code.size == 6
+                                              assign label_color = '#' | append: color_code
+                                            endif
+                                          endif
+                                        endif
+                                      -%}
+                                      <span class="collection-dynamic-filters__option-text">
+                                        {%- if label_color != blank -%}
+                                          <span class="collection-dynamic-filters__option-color-indicator" style="background-color: {{ label_color }};"></span>
+                                        {%- endif -%}
+                                        <span class="collection-dynamic-filters__option-label">{{ label_text | escape }}</span>
+                                        <span class="collection-dynamic-filters__option-count"
+                                          >({{ filter_value.count }})</span
+                                        >
+                                      </span>
+                                    {%- endif -%}
+                                  </label>
+                                {%- endif -%}
+                              {%- endfor -%}
+                            </div>
+
+                          {%- when 'price_range' -%}
+                            {%- liquid
+                              assign currencies_using_comma_decimals = 'ANG,ARS,BRL,BYN,BYR,CLF,CLP,COP,CRC,CZK,DKK,EUR,HRK,HUF,IDR,ISK,MZN,NOK,PLN,RON,RUB,SEK,TRY,UYU,VES,VND' | split: ','
+                              assign uses_comma_decimals = false
+                              if currencies_using_comma_decimals contains cart.currency.iso_code
+                                assign uses_comma_decimals = true
+                              endif
+
+                              assign filter_min_value = filter.min_value.value | money_without_currency | replace: ',', ''
+                              assign filter_max_value = filter.max_value.value | money_without_currency | replace: ',', ''
+                              assign filter_range_min = filter.range_min | money_without_currency | replace: ',', ''
+                              assign filter_range_max = filter.range_max | money_without_currency | replace: ',', ''
+
+                              if uses_comma_decimals
+                                if filter.min_value.value
+                                  assign filter_min_value = filter.min_value.value | money_without_currency | replace: '.', '' | replace: ',', '.'
+                                endif
+                                if filter.max_value.value
+                                  assign filter_max_value = filter.max_value.value | money_without_currency | replace: '.', '' | replace: ',', '.'
+                                endif
+                                assign filter_range_min = filter.range_min | money_without_currency | replace: '.', '' | replace: ',', '.'
+                                assign filter_range_max = filter.range_max | money_without_currency | replace: '.', '' | replace: ',', '.'
+                              endif
+                            -%}
+
+                            <div class="collection-dynamic-filters__price-range" data-filter-id="{{ filter_id }}" data-min="{{ filter_range_min }}" data-max="{{ filter_range_max }}" data-min-value="{{ filter_min_value }}" data-max-value="{{ filter_max_value }}">
+                              <div class="collection-dynamic-filters__price-range-top">
+                                <!-- Inputs escondidos (mantidos para funcionamento do sistema) -->
+                                <div class="collection-dynamic-filters__price-inputs" style="display: none;">
+                                  <label>
+                                    Valor mínimo
+                                    <input
+                                      type="number"
+                                      class="collection-dynamic-filters__price-input collection-dynamic-filters__price-input--min"
+                                      name="{{ filter.min_value.param_name }}"
+                                      value="{{ filter_min_value }}"
+                                      min="{{ filter_range_min }}"
+                                      max="{{ filter_range_max }}"
+                                      placeholder="{{ filter_range_min }}"
+                                      data-price-min="{{ filter_range_min }}"
+                                    >
+                                  </label>
+                                  <span class="collection-dynamic-filters__price-separator">até</span>
+                                  <label>
+                                    Valor máximo
+                                    <input
+                                      type="number"
+                                      class="collection-dynamic-filters__price-input collection-dynamic-filters__price-input--max"
+                                      name="{{ filter.max_value.param_name }}"
+                                      value="{{ filter_max_value }}"
+                                      min="{{ filter_range_min }}"
+                                      max="{{ filter_range_max }}"
+                                      placeholder="{{ filter_range_max }}"
+                                      data-price-max="{{ filter_range_max }}"
+                                    >
+                                  </label>
+                                </div>
+
+                                <!-- Range Slider -->
+                                <div class="collection-dynamic-filters__price-slider-wrapper">
+                                  <div class="collection-dynamic-filters__price-slider-display">
+                                    <span class="collection-dynamic-filters__price-slider-min">
+                                      {% if filter_min_value != blank %}
+                                        {{ filter_min_value | times: 100 | money }}
+                                      {% else %}
+                                        {{ filter_range_min | times: 100 | money }}
+                                      {% endif %}
+                                    </span>
+                                    <span class="collection-dynamic-filters__price-slider-separator">até</span>
+                                    <span class="collection-dynamic-filters__price-slider-max">
+                                      {% if filter_max_value != blank %}
+                                        {{ filter_max_value | times: 100 | money }}
+                                      {% else %}
+                                        {{ filter_range_max | times: 100 | money }}
+                                      {% endif %}
+                                    </span>
+                                  </div>
+                                  <div class="collection-dynamic-filters__price-slider"></div>
+                                </div>
+
+                                <div class="collection-dynamic-filters__price-ranges">
+                                  <div class="collection-dynamic-filters__price-ranges-column">
+                                    <label class="collection-dynamic-filters__price-range-option">
+                                      <input
+                                        type="checkbox"
+                                        class="collection-dynamic-filters__price-range-checkbox"
+                                        data-price-min="0"
+                                        data-price-max="300"
+                                        data-filter-id="{{ filter_id }}"
+                                        data-was-checked="false"
+                                      >
+                                      <span class="collection-dynamic-filters__price-range-label">Até R$300</span>
+                                    </label>
+                                    <label class="collection-dynamic-filters__price-range-option">
+                                      <input
+                                        type="checkbox"
+                                        class="collection-dynamic-filters__price-range-checkbox"
+                                        data-price-min="300"
+                                        data-price-max="500"
+                                        data-filter-id="{{ filter_id }}"
+                                        data-was-checked="false"
+                                      >
+                                      <span class="collection-dynamic-filters__price-range-label">R$300 até R$500</span>
+                                    </label>
+                                  </div>
+                                  <div class="collection-dynamic-filters__price-ranges-column">
+                                    <label class="collection-dynamic-filters__price-range-option">
+                                      <input
+                                        type="checkbox"
+                                        class="collection-dynamic-filters__price-range-checkbox"
+                                        data-price-min="500"
+                                        data-price-max="1000"
+                                        data-filter-id="{{ filter_id }}"
+                                        data-was-checked="false"
+                                      >
+                                      <span class="collection-dynamic-filters__price-range-label">R$500 até R$1000</span>
+                                    </label>
+                                    <label class="collection-dynamic-filters__price-range-option">
+                                      <input
+                                        type="checkbox"
+                                        class="collection-dynamic-filters__price-range-checkbox"
+                                        data-price-min="1000"
+                                        data-price-max="2000"
+                                        data-filter-id="{{ filter_id }}"
+                                        data-was-checked="false"
+                                      >
+                                      <span class="collection-dynamic-filters__price-range-label">R$1000 até R$2000</span>
+                                    </label>
+                                  </div>
+                                  <div class="collection-dynamic-filters__price-ranges-column">
+                                    <label class="collection-dynamic-filters__price-range-option">
+                                      <input
+                                        type="checkbox"
+                                        class="collection-dynamic-filters__price-range-checkbox"
+                                        data-price-min="2000"
+                                        data-price-max="5000"
+                                        data-filter-id="{{ filter_id }}"
+                                        data-was-checked="false"
+                                      >
+                                      <span class="collection-dynamic-filters__price-range-label">R$2000 até R$5000</span>
+                                    </label>
+                                    <label class="collection-dynamic-filters__price-range-option">
+                                      <input
+                                        type="checkbox"
+                                        class="collection-dynamic-filters__price-range-checkbox"
+                                        data-price-min="5000"
+                                        data-price-max="999999999"
+                                        data-filter-id="{{ filter_id }}"
+                                        data-was-checked="false"
+                                      >
+                                      <span class="collection-dynamic-filters__price-range-label">Acima de R$5000</span>
+                                    </label>
+                                  </div>
+                                </div>
+                              </div>
+
+                              <div class="collection-dynamic-filters__price-range-divider"></div>
+
+                              <div class="collection-dynamic-filters__price-range-footer">
+                                <span class="collection-dynamic-filters__price-range-selected-count">
+                                  <span
+                                    class="collection-dynamic-filters__price-range-selected-number"
+                                    data-price-selected-count="{{ filter_id }}"
+                                    >0</span
+                                  >
+                                  selecionado(s)
+                                </span>
+                                <div class="collection-dynamic-filters__price-range-actions">
+                                  <button
+                                    type="button"
+                                    class="collection-dynamic-filters__price-clear-btn"
+                                    data-filter-id="{{ filter_id }}"
+                                  >
+                                    LIMPAR
+                                  </button>
+                                  <button
+                                    type="button"
+                                    class="collection-dynamic-filters__price-apply-btn"
+                                    data-filter-id="{{ filter_id }}"
+                                  >
+                                    APLICAR FILTRO
+                                  </button>
+                                </div>
+                              </div>
+                            </div>
+                        {%- endcase -%}
+                      </div>
+
+                      {%- if filter.type == 'list' -%}
+                        <div class="collection-dynamic-filters__filter-dropdown-footer">
+                          <span class="collection-dynamic-filters__filter-selected-count">
+                            <span
+                              class="collection-dynamic-filters__filter-selected-number"
+                              data-selected-count="{{ filter_id }}"
+                              >0</span
+                            >
+                            selecionado(s)
+                          </span>
+                        </div>
+                      {%- endif -%}
+                    </div>
+                  </div>
+                </div>
+              {%- endif -%}
+            {%- endfor -%}
+          </form>
+          <div class='product-grid-header__sort-and-results-wrapper'>
+            {% render 'sort-options', sort_by: params.sort_by, use_select: true %}
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Mobile: Drawer/Modal -->
+  <div class="collection-dynamic-filters__mobile small--show">
+    <div class="collection-dynamic-filters__mobile-drawer" id="CollectionDynamicFiltersMobileDrawer">
+      <div class="collection-dynamic-filters__mobile-header">
+        <h2 class="collection-dynamic-filters__mobile-title">Filtros</h2>
+        <button
+          type="button"
+          class="collection-dynamic-filters__mobile-close"
+          id="CollectionDynamicFiltersMobileClose"
+          aria-label="Fechar filtros"
+        >
+          <svg aria-hidden="true" focusable="false" role="presentation" class="icon icon-close" viewBox="0 0 64 64">
+            <path d="M19 17.61l27.12 27.13m0-27.13L19 44.74"/>
+          </svg>
+        </button>
+      </div>
+
+      <div class="collection-dynamic-filters__mobile-content">
+        <form class="collection-dynamic-filters__mobile-form" id="CollectionDynamicFiltersMobileForm">
+          {%- liquid
+            assign has_priority_filters_mobile = false
+
+            if priority_filter_labels.size > 0
+              for filter in collection.filters
+                assign filter_label_downcase = filter.label | downcase
+                for priority_label in priority_filter_labels
+                  if filter_label_downcase == priority_label
+                    assign has_priority_filters_mobile = true
+                    break
+                  endif
+                endfor
+                if has_priority_filters_mobile
+                  break
+                endif
+              endfor
+            endif
+          -%}
+
+          {%- for filter in collection.filters -%}
+            {%- liquid
+              assign filter_label_downcase = filter.label | downcase
+              assign should_show = true
+
+              if priority_filter_labels.size > 0 and has_priority_filters_mobile
+                assign is_priority = false
+                for priority_label in priority_filter_labels
+                  if filter_label_downcase == priority_label
+                    assign is_priority = true
+                    break
+                  endif
+                endfor
+                assign should_show = is_priority
+              endif
+            -%}
+
+            {%- if should_show -%}
+              <div class="collection-dynamic-filters__mobile-group" data-filter-type="{{ filter.type }}">
+                <div class="collection-dynamic-filters__mobile-group-title">
+                  {{ filter.label }}
+                </div>
+
+                <div class="collection-dynamic-filters__mobile-options">
+                  {%- case filter.type -%}
+                    {%- when 'list' -%}
+                      {%- liquid
+                        assign is_color = false
+                        assign swatch_file_extension = 'png'
+                        if enable_color_swatches
+                          assign swatch_trigger = 'products.general.color_swatch_trigger' | t | downcase
+                          assign filter_label_downcase = filter.label | downcase
+                          if filter_label_downcase contains swatch_trigger or filter_label_downcase contains 'cor' or filter_label_downcase contains 'color' or filter_label_downcase contains 'colour'
+                            assign is_color = true
+                          endif
+                        endif
+                      -%}
+
+                      <div class="collection-dynamic-filters__mobile-options-list{% if is_color %} collection-dynamic-filters__mobile-options-list--swatches{% endif %}">
+                        {%- for filter_value in filter.values -%}
+                          {%- if filter_value.count > 0 -%}
+                            {%- liquid
+                              assign color_file_name = filter_value.label | handle | append: '.' | append: swatch_file_extension
+                              assign color_image = color_file_name | file_img_url: '50x50' | prepend: 'https:' | split: '?' | first
+                              assign color_swatch_fallback = filter_value.label | split: ' ' | last | handle
+                            -%}
+
+                            <label class="collection-dynamic-filters__mobile-option{% if filter_value.active %} is-active{% endif %}{% if is_color %} collection-dynamic-filters__mobile-option--swatch{% endif %}">
+                              <input
+                                type="checkbox"
+                                class="collection-dynamic-filters__mobile-checkbox"
+                                name="{{ filter_value.param_name }}"
+                                value="{{ filter_value.value }}"
+                                {% if filter_value.active %}
+                                  checked
+                                {% endif %}
+                                data-filter-value="{{ filter_value.value | escape }}"
+                              >
+                              {%- if is_color -%}
+                                <span
+                                  class="collection-dynamic-filters__mobile-swatch"
+                                  title="{{ filter_value.label }}"
+                                  style="background-color: {{ color_swatch_fallback }};{% if images[color_file_name] != blank %} background-image: url({{ color_image }});{% endif %}"
+                                >
+                                  <span class="visually-hidden">{{ filter_value.label }}</span>
+                                </span>
+                              {%- else -%}
+                                {%- liquid
+                                  assign label_text = filter_value.label
+                                  assign label_color = blank
+                                  
+                                  comment
+                                    Detectar se o label contém código de cor (# seguido de 6 caracteres hex)
+                                  endcomment
+                                  if label_text contains ' #'
+                                    assign label_parts = label_text | split: ' #'
+                                    if label_parts.size > 1
+                                      assign label_text = label_parts[0] | strip
+                                      assign color_code = label_parts[1] | strip
+                                      if color_code.size == 6
+                                        assign label_color = '#' | append: color_code
+                                      endif
+                                    endif
+                                  elsif label_text contains '#'
+                                    assign label_parts_alt = label_text | split: '#'
+                                    if label_parts_alt.size > 1
+                                      assign label_text = label_parts_alt[0] | strip
+                                      assign color_code = label_parts_alt[1] | strip
+                                      if color_code.size == 6
+                                        assign label_color = '#' | append: color_code
+                                      endif
+                                    endif
+                                  endif
+                                -%}
+                                <span class="collection-dynamic-filters__mobile-option-text">
+                                  {%- if label_color != blank -%}
+                                    <span class="collection-dynamic-filters__mobile-option-color-indicator" style="background-color: {{ label_color }};"></span>
+                                  {%- endif -%}
+                                  <span class="collection-dynamic-filters__mobile-option-label">{{ label_text | escape }}</span>
+                                  <span class="collection-dynamic-filters__mobile-option-count"
+                                    >({{ filter_value.count }})</span
+                                  >
+                                </span>
+                              {%- endif -%}
+                            </label>
+                          {%- endif -%}
+                        {%- endfor -%}
+                      </div>
+
+                    {%- when 'price_range' -%}
+                      {%- liquid
+                        assign currencies_using_comma_decimals = 'ANG,ARS,BRL,BYN,BYR,CLF,CLP,COP,CRC,CZK,DKK,EUR,HRK,HUF,IDR,ISK,MZN,NOK,PLN,RON,RUB,SEK,TRY,UYU,VES,VND' | split: ','
+                        assign uses_comma_decimals = false
+                        if currencies_using_comma_decimals contains cart.currency.iso_code
+                          assign uses_comma_decimals = true
+                        endif
+
+                        assign filter_min_value = filter.min_value.value | money_without_currency | replace: ',', ''
+                        assign filter_max_value = filter.max_value.value | money_without_currency | replace: ',', ''
+                        assign filter_range_min = filter.range_min | money_without_currency | replace: ',', ''
+                        assign filter_range_max = filter.range_max | money_without_currency | replace: ',', ''
+
+                        if uses_comma_decimals
+                          if filter.min_value.value
+                            assign filter_min_value = filter.min_value.value | money_without_currency | replace: '.', '' | replace: ',', '.'
+                          endif
+                          if filter.max_value.value
+                            assign filter_max_value = filter.max_value.value | money_without_currency | replace: '.', '' | replace: ',', '.'
+                          endif
+                          assign filter_range_min = filter.range_min | money_without_currency | replace: '.', '' | replace: ',', '.'
+                          assign filter_range_max = filter.range_max | money_without_currency | replace: '.', '' | replace: ',', '.'
+                        endif
+                      -%}
+
+                      <div class="collection-dynamic-filters__mobile-price-range" data-filter-id="{{ filter_id }}" data-min="{{ filter_range_min }}" data-max="{{ filter_range_max }}" data-min-value="{{ filter_min_value }}" data-max-value="{{ filter_max_value }}">
+                        <!-- Inputs escondidos (mantidos para funcionamento do sistema) -->
+                        <div class="collection-dynamic-filters__mobile-price-inputs" style="display: none;">
+                          <label>
+                            Valor mínimo
+                            <input
+                              type="number"
+                              class="collection-dynamic-filters__mobile-price-input collection-dynamic-filters__mobile-price-input--min"
+                              name="{{ filter.min_value.param_name }}"
+                              value="{{ filter_min_value }}"
+                              min="{{ filter_range_min }}"
+                              max="{{ filter_range_max }}"
+                              placeholder="{{ filter_range_min }}"
+                              data-price-min="{{ filter_range_min }}"
+                            >
+                          </label>
+                          <span class="collection-dynamic-filters__mobile-price-separator">até</span>
+                          <label>
+                            Valor máximo
+                            <input
+                              type="number"
+                              class="collection-dynamic-filters__mobile-price-input collection-dynamic-filters__mobile-price-input--max"
+                              name="{{ filter.max_value.param_name }}"
+                              value="{{ filter_max_value }}"
+                              min="{{ filter_range_min }}"
+                              max="{{ filter_range_max }}"
+                              placeholder="{{ filter_range_max }}"
+                              data-price-max="{{ filter_range_max }}"
+                            >
+                          </label>
+                        </div>
+
+                        <!-- Range Slider Mobile -->
+                        <div class="collection-dynamic-filters__mobile-price-slider-wrapper">
+                          <div class="collection-dynamic-filters__mobile-price-slider-display">
+                            <span class="collection-dynamic-filters__mobile-price-slider-min">
+                              {% if filter_min_value != blank %}
+                                {{ filter_min_value | times: 100 | money }}
+                              {% else %}
+                                {{ filter_range_min | times: 100 | money }}
+                              {% endif %}
+                            </span>
+                            <span class="collection-dynamic-filters__mobile-price-slider-separator">até</span>
+                            <span class="collection-dynamic-filters__mobile-price-slider-max">
+                              {% if filter_max_value != blank %}
+                                {{ filter_max_value | times: 100 | money }}
+                              {% else %}
+                                {{ filter_range_max | times: 100 | money }}
+                              {% endif %}
+                            </span>
+                          </div>
+                          <div class="collection-dynamic-filters__mobile-price-slider"></div>
+                        </div>
+
+                        <div class="collection-dynamic-filters__mobile-price-ranges">
+                          <div class="collection-dynamic-filters__mobile-price-ranges-column">
+                            <label class="collection-dynamic-filters__mobile-price-range-option">
+                              <input
+                                type="checkbox"
+                                class="collection-dynamic-filters__mobile-price-range-checkbox"
+                                data-price-min="0"
+                                data-price-max="300"
+                                data-filter-id="{{ filter_id }}"
+                              >
+                              <span class="collection-dynamic-filters__mobile-price-range-label">Até R$300</span>
+                            </label>
+                            <label class="collection-dynamic-filters__mobile-price-range-option">
+                              <input
+                                type="checkbox"
+                                class="collection-dynamic-filters__mobile-price-range-checkbox"
+                                data-price-min="300"
+                                data-price-max="500"
+                                data-filter-id="{{ filter_id }}"
+                              >
+                              <span class="collection-dynamic-filters__mobile-price-range-label">R$300 até R$500</span>
+                            </label>
+                          </div>
+                          <div class="collection-dynamic-filters__mobile-price-ranges-column">
+                            <label class="collection-dynamic-filters__mobile-price-range-option">
+                              <input
+                                type="checkbox"
+                                class="collection-dynamic-filters__mobile-price-range-checkbox"
+                                data-price-min="500"
+                                data-price-max="1000"
+                                data-filter-id="{{ filter_id }}"
+                              >
+                              <span class="collection-dynamic-filters__mobile-price-range-label">R$500 até R$1000</span>
+                            </label>
+                            <label class="collection-dynamic-filters__mobile-price-range-option">
+                              <input
+                                type="checkbox"
+                                class="collection-dynamic-filters__mobile-price-range-checkbox"
+                                data-price-min="1000"
+                                data-price-max="2000"
+                                data-filter-id="{{ filter_id }}"
+                              >
+                              <span class="collection-dynamic-filters__mobile-price-range-label"
+                                >R$1000 até R$2000</span
+                              >
+                            </label>
+                          </div>
+                          <div class="collection-dynamic-filters__mobile-price-ranges-column">
+                            <label class="collection-dynamic-filters__mobile-price-range-option">
+                              <input
+                                type="checkbox"
+                                class="collection-dynamic-filters__mobile-price-range-checkbox"
+                                data-price-min="2000"
+                                data-price-max="5000"
+                                data-filter-id="{{ filter_id }}"
+                              >
+                              <span class="collection-dynamic-filters__mobile-price-range-label"
+                                >R$2000 até R$5000</span
+                              >
+                            </label>
+                            <label class="collection-dynamic-filters__mobile-price-range-option">
+                              <input
+                                type="checkbox"
+                                class="collection-dynamic-filters__mobile-price-range-checkbox"
+                                data-price-min="5000"
+                                data-price-max="999999999"
+                                data-filter-id="{{ filter_id }}"
+                              >
+                              <span class="collection-dynamic-filters__mobile-price-range-label">Acima de R$5000</span>
+                            </label>
+                          </div>
+                        </div>
+                      </div>
+                  {%- endcase -%}
+                </div>
+              </div>
+            {%- endif -%}
+          {%- endfor -%}
+        </form>
+
+        <div class="collection-dynamic-filters__mobile-footer">
+          <button
+            type="button"
+            class="collection-dynamic-filters__mobile-apply-btn"
+            id="CollectionDynamicFiltersMobileApply"
+          >
+            Aplicar Filtros
+          </button>
+          <button
+            type="button"
+            class="collection-dynamic-filters__mobile-clear-btn"
+            id="CollectionDynamicFiltersMobileClear"
+          >
+            Limpar Filtros
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <div class="collection-dynamic-filters__mobile-overlay" id="CollectionDynamicFiltersMobileOverlay"></div>
+  </div>
+
+  <!-- Active Filters Badges -->
+  <div>
+    <div class="collection-dynamic-filters__active-filters" id="CollectionActiveFilters">
+      {%- liquid
+        assign total_active_filters = 0
+        for filter in collection.filters
+          if filter.active_values.size > 0
+            assign total_active_filters = total_active_filters | plus: filter.active_values.size
+          endif
+          if filter.type == 'price_range' and filter.min_value.value or filter.max_value.value
+            assign total_active_filters = total_active_filters | plus: 1
+          endif
+        endfor
+      -%}
+      {%- if collection.filters.size > 0 -%}
+        {%- for filter in collection.filters -%}
+          {%- if filter.active_values.size > 0 -%}
+            {%- for active_value in filter.active_values -%}
+              {%- liquid
+                assign label_text = active_value.label
+                assign label_color = blank
+                
+                comment
+                  Detectar se o label contém código de cor (# seguido de 6 caracteres hex)
+                endcomment
+                if label_text contains ' #'
+                  assign label_parts = label_text | split: ' #'
+                  if label_parts.size > 1
+                    assign label_text = label_parts[0] | strip
+                    assign color_code = label_parts[1] | strip
+                    if color_code.size == 6
+                      assign label_color = '#' | append: color_code
+                    endif
+                  endif
+                elsif label_text contains '#'
+                  assign label_parts_alt = label_text | split: '#'
+                  if label_parts_alt.size > 1
+                    assign label_text = label_parts_alt[0] | strip
+                    assign color_code = label_parts_alt[1] | strip
+                    if color_code.size == 6
+                      assign label_color = '#' | append: color_code
+                    endif
+                  endif
+                endif
+              -%}
+              <span class="collection-dynamic-filters__active-badge" data-filter-type="{{ filter.type }}" data-filter-param="{{ active_value.param_name }}" data-filter-value="{{ active_value.value }}">
+                <span class="collection-dynamic-filters__active-badge-label">
+                  {{ filter.label }}: 
+                  {%- if label_color != blank -%}
+                    <span class="collection-dynamic-filters__active-badge-color-indicator" style="background-color: {{ label_color }};"></span>
+                  {%- endif -%}
+                  <span class="collection-dynamic-filters__active-badge-text">{{ label_text | escape }}</span>
+                </span>
+                <button type="button" class="collection-dynamic-filters__active-badge-remove" aria-label="Remover filtro">
+                  <svg width="12" height="12" viewBox="0 0 12 12" fill="none">
+                    <path d="M9 3L3 9M3 3L9 9" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/>
+                  </svg>
+                </button>
+              </span>
+            {%- endfor -%}
+          {%- endif -%}
+          {%- if filter.type == 'price_range' and filter.min_value.value or filter.max_value.value -%}
+            {%- assign min_price = filter.min_value.value | money_without_currency -%}
+            {%- assign max_price = filter.max_value.value | money_without_currency -%}
+            <span class="collection-dynamic-filters__active-badge" data-filter-type="price_range" data-filter-param-min="{{ filter.min_value.param_name }}" data-filter-param-max="{{ filter.max_value.param_name }}">
+              <span class="collection-dynamic-filters__active-badge-label">{{ filter.label }}: R$ {{ min_price }} até R$ {{ max_price }}</span>
+              <button type="button" class="collection-dynamic-filters__active-badge-remove" aria-label="Remover filtro">
+                <svg width="12" height="12" viewBox="0 0 12 12" fill="none">
+                  <path d="M9 3L3 9M3 3L9 9" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/>
+                </svg>
+              </button>
+            </span>
+          {%- endif -%}
+        {%- endfor -%}
+        {%- if total_active_filters > 2 -%}
+          <button type="button" class="collection-dynamic-filters__clear-all-btn" id="CollectionClearAllFilters" aria-label="Limpar todos os filtros">
+            Limpar Filtros
+          </button>
+        {%- endif -%}
+      {%- endif -%}
+    </div>
+  </div>
+</div>

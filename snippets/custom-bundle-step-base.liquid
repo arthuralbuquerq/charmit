@@ -1,0 +1,68 @@
+{%- comment -%}
+  Step 1: Escolher Base (Pulseira)
+  Grid de pulseiras disponíveis para seleção
+{%- endcomment -%}
+
+<div class="custom-bundle-step-base">
+  {%- if title != blank -%}
+    <div class="custom-bundle-step-base__header">
+      <h2 class="custom-bundle-step-base__title">{{ title }}</h2>
+      {%- if description != blank -%}
+        <p class="custom-bundle-step-base__description">{{ description }}</p>
+      {%- endif -%}
+    </div>
+  {%- endif -%}
+
+  <div class="custom-bundle-step-base__grid" data-base-grid>
+    {%- if collection != blank and collection.products_count > 0 -%}
+      {%- for product in collection.products -%}
+        <div class="custom-bundle-step-base__item" data-base-item data-product-id="{{ product.id }}" data-product-handle="{{ product.handle }}">
+          <input 
+            type="radio" 
+            name="bundle-base" 
+            id="base-{{ product.id }}" 
+            value="{{ product.selected_or_first_available_variant.id }}"
+            data-variant-id="{{ product.selected_or_first_available_variant.id }}"
+            class="custom-bundle-step-base__radio"
+          />
+          <label for="base-{{ product.id }}" class="custom-bundle-step-base__label">
+            <div class="custom-bundle-step-base__image-wrapper">
+              {%- if product.featured_image != blank -%}
+                <img 
+                  src="{{ product.featured_image | image_url: width: 400 }}"
+                  srcset="{{ product.featured_image | image_url: width: 400 }} 1x, {{ product.featured_image | image_url: width: 800 }} 2x"
+                  alt="{{ product.featured_image.alt | escape }}"
+                  loading="lazy"
+                  class="custom-bundle-step-base__image"
+                />
+              {%- else -%}
+                {{ 'product-1' | placeholder_svg_tag: 'custom-bundle-step-base__placeholder' }}
+              {%- endif -%}
+              <div class="custom-bundle-step-base__check">
+                <svg width="24" height="24" viewBox="0 0 24 24" fill="none">
+                  <path d="M20 6L9 17L4 12" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+                </svg>
+              </div>
+            </div>
+            <div class="custom-bundle-step-base__info">
+              <h3 class="custom-bundle-step-base__product-title">{{ product.title }}</h3>
+              <div class="custom-bundle-step-base__price">
+                <span class="custom-bundle-step-base__price-value">{{ product.price | money_without_trailing_zeros }}</span>
+                {%- if product.compare_at_price > product.price -%}
+                  <span class="custom-bundle-step-base__compare-price">{{ product.compare_at_price | money_without_trailing_zeros }}</span>
+                {%- endif -%}
+              </div>
+              {%- if product.variants.size > 1 -%}
+                <p class="custom-bundle-step-base__variants-info">{{ product.variants.size }} opções disponíveis</p>
+              {%- endif -%}
+            </div>
+          </label>
+        </div>
+      {%- endfor -%}
+    {%- else -%}
+      <div class="custom-bundle-step-base__empty">
+        <p>Nenhuma pulseira disponível no momento.</p>
+      </div>
+    {%- endif -%}
+  </div>
+</div>

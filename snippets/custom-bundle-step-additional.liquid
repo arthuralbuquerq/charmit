@@ -1,0 +1,65 @@
+{%- comment -%}
+  Step 3: Itens Adicionais (Opcional)
+  Grid de produtos complementares
+  Pode pular este passo
+{%- endcomment -%}
+
+<div class="custom-bundle-step-additional">
+  {%- if title != blank -%}
+    <div class="custom-bundle-step-additional__header">
+      <h2 class="custom-bundle-step-additional__title">{{ title }}</h2>
+      {%- if description != blank -%}
+        <p class="custom-bundle-step-additional__description">{{ description }}</p>
+      {%- endif -%}
+    </div>
+  {%- endif -%}
+
+  <div class="custom-bundle-step-additional__grid" data-additional-grid>
+    {%- if collection != blank and collection.products_count > 0 -%}
+      {%- for product in collection.products -%}
+        <div class="custom-bundle-step-additional__item" data-additional-item data-product-id="{{ product.id }}" data-product-handle="{{ product.handle }}">
+          <input 
+            type="checkbox" 
+            id="additional-{{ product.id }}" 
+            value="{{ product.selected_or_first_available_variant.id }}"
+            data-variant-id="{{ product.selected_or_first_available_variant.id }}"
+            class="custom-bundle-step-additional__checkbox"
+          />
+          <label for="additional-{{ product.id }}" class="custom-bundle-step-additional__label">
+            <div class="custom-bundle-step-additional__image-wrapper">
+              {%- if product.featured_image != blank -%}
+                <img 
+                  src="{{ product.featured_image | image_url: width: 300 }}"
+                  srcset="{{ product.featured_image | image_url: width: 300 }} 1x, {{ product.featured_image | image_url: width: 600 }} 2x"
+                  alt="{{ product.featured_image.alt | escape }}"
+                  loading="lazy"
+                  class="custom-bundle-step-additional__image"
+                />
+              {%- else -%}
+                {{ 'product-1' | placeholder_svg_tag: 'custom-bundle-step-additional__placeholder' }}
+              {%- endif -%}
+              <div class="custom-bundle-step-additional__check">
+                <svg width="20" height="20" viewBox="0 0 20 20" fill="none">
+                  <path d="M16.6667 5L7.5 14.1667L3.33333 10" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+                </svg>
+              </div>
+            </div>
+            <div class="custom-bundle-step-additional__info">
+              <h3 class="custom-bundle-step-additional__product-title">{{ product.title }}</h3>
+              <div class="custom-bundle-step-additional__price">
+                <span class="custom-bundle-step-additional__price-value">{{ product.price | money_without_trailing_zeros }}</span>
+                {%- if product.compare_at_price > product.price -%}
+                  <span class="custom-bundle-step-additional__compare-price">{{ product.compare_at_price | money_without_trailing_zeros }}</span>
+                {%- endif -%}
+              </div>
+            </div>
+          </label>
+        </div>
+      {%- endfor -%}
+    {%- else -%}
+      <div class="custom-bundle-step-additional__empty">
+        <p>Nenhum item adicional disponível no momento.</p>
+      </div>
+    {%- endif -%}
+  </div>
+</div>

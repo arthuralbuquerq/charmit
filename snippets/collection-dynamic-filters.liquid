@@ -1,0 +1,41 @@
+{% comment %}
+  - collection: Liquid collection object
+  - priority_filters: String of comma-separated filter labels (e.g., "Estilo,Material,Cor,Preço")
+  - enable_color_swatches: Boolean to enable color swatches
+  - section_id: Section ID from main-collection (optional)
+{% endcomment %}
+
+{%- liquid
+  assign show_filters = false
+
+  if collection and collection.filters.size > 0
+    assign show_filters = true
+  endif
+
+  if priority_filters == blank
+    assign priority_filters = 'Estilo,Material,Cor,Preço'
+  endif
+
+  assign priority_filters_array = priority_filters | split: ','
+
+  if enable_color_swatches == blank
+    assign enable_color_swatches = true
+  endif
+-%}
+
+{%- if show_filters -%}
+  <div
+    id="CollectionDynamicFilters"
+    class="collection-dynamic-filters"
+    data-section-type="collection-dynamic-filters"
+    {% if section_id %}
+      data-main-section-id="{{ section_id }}"
+    {% endif %}
+  >
+    {%- render 'collection-dynamic-filters-bar',
+      collection: collection,
+      priority_filters: priority_filters_array,
+      enable_color_swatches: enable_color_swatches
+    -%}
+  </div>
+{%- endif -%}

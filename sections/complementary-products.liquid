@@ -1,0 +1,1252 @@
+{%- comment -%}
+  Complementary Products Section
+  Shows the main product + 2 complementary products from a metafield
+  4-column grid: 3 products + 1 summary column
+{%- endcomment -%}
+
+{%- liquid
+  assign pix_discount = settings.cart_pix_discount | default: 5 | times: 0.01
+  assign pix_multiplier = 1.0 | minus: pix_discount
+  assign product_installments = settings.cart_product_installments | default: 6
+  
+  assign complementary_products_metaobject = product.metafields.custom.complementary_products.value
+  assign complementary_products = complementary_products_metaobject.produtos.value
+  assign has_complementary = false
+  assign complementary_count = 0
+  
+  if complementary_products != blank and complementary_products.size > 0
+    assign has_complementary = true
+    assign complementary_count = complementary_products.size
+  endif
+  
+  assign show_section = false
+  if has_complementary and complementary_count >= 1
+    assign show_section = true
+  endif
+-%}
+
+{%- if show_section -%}
+<div 
+  id="ComplementaryProducts-{{ section.id }}"
+  class="complementary-products-section color-scheme-{{ section.settings.color_scheme }}"
+  data-section-id="{{ section.id }}"
+  data-section-type="complementary-products"
+>
+  {%- if section.settings.color_scheme != 'none' -%}
+    {%- render 'color-scheme-texture', color_scheme: section.settings.color_scheme -%}
+  {%- endif -%}
+
+  <div class="{{ section.settings.container_width }}">
+    {%- if section.settings.title != blank -%}
+      <header class="section-header">
+        <h2 class="section-header__title complementary-products__title">
+          {{ section.settings.title }}
+        </h2>
+        {%- if section.settings.subtitle != blank -%}
+          <p class="complementary-products__subtitle">{{ section.settings.subtitle }}</p>
+        {%- endif -%}
+      </header>
+    {%- endif -%}
+
+    <div class="complementary-products__grid">
+      {%- comment -%} Main Product (Column 1) {%- endcomment -%}
+      <div class="complementary-products__item complementary-products__item--main" data-product-index="0">
+        {%- render 'complementary-product-card', 
+          product: product, 
+          index: 0, 
+          is_main: true,
+          pix_multiplier: pix_multiplier,
+          product_installments: product_installments
+        -%}
+      </div>
+
+      {%- comment -%} Complementary Products (Columns 2-3) {%- endcomment -%}
+      {%- for comp_product in complementary_products limit: 2 -%}
+        <div class="complementary-products__item" data-product-index="{{ forloop.index }}">
+          {%- render 'complementary-product-card', 
+            product: comp_product, 
+            index: forloop.index, 
+            is_main: false,
+            pix_multiplier: pix_multiplier,
+            product_installments: product_installments
+          -%}
+        </div>
+      {%- endfor -%}
+
+      {%- comment -%} Fill empty slots if less than 2 complementary products {%- endcomment -%}
+      {%- if complementary_count < 2 -%}
+        {%- assign empty_slots = 2 | minus: complementary_count -%}
+        {%- for i in (1..empty_slots) -%}
+          <div class="complementary-products__item complementary-products__item--empty">
+            <div class="complementary-product-card complementary-product-card--placeholder">
+              <div class="complementary-product-card__placeholder-content">
+                <span class="complementary-product-card__placeholder-text">—</span>
+              </div>
+            </div>
+          </div>
+        {%- endfor -%}
+      {%- endif -%}
+
+      {%- comment -%} Summary Column (Column 4) {%- endcomment -%}
+      <div class="complementary-products__summary">
+        <div class="complementary-products__summary-content">
+          <div class="complementary-products__summary-header">
+            <span class="complementary-products__summary-label">{{ section.settings.summary_title | default: 'Total selecionado' }}</span>
+            <span class="complementary-products__selected-count">
+              (<span data-selected-count>1</span> {{ section.settings.items_label | default: 'itens' }})
+            </span>
+          </div>
+
+          {%- comment -%} Progressive Discount Tag {%- endcomment -%}
+          <div class="complementary-products__discount-tag" data-discount-tag style="display: none;">
+            <span class="complementary-products__discount-tag-text" data-discount-tag-text>{{ section.settings.discount_2_label | default: '5% OFF' }}</span>
+          </div>
+
+          <div class="complementary-products__summary-prices">
+            {%- comment -%} Original price (before progressive discount) {%- endcomment -%}
+            <div class="complementary-products__original-price" data-original-price-wrapper style="display: none;">
+              <span class="complementary-products__original-price-label">De:</span>
+              <span class="complementary-products__original-price-value" data-original-price>{{ 0 | money }}</span>
+            </div>
+
+            {%- comment -%} Current price (with progressive discount) {%- endcomment -%}
+            <div class="complementary-products__current-price">
+              <span class="complementary-products__current-price-label" data-price-label>Por:</span>
+              <span class="complementary-products__current-price-value" data-total-price>{{ product.price | money }}</span>
+            </div>
+
+            {%- comment -%} PIX price {%- endcomment -%}
+            <div class="complementary-products__pix-price">
+              <span class="complementary-products__pix-badge">PIX</span>
+              <span class="complementary-products__pix-value" data-pix-price>{{ product.price | times: pix_multiplier | money }}</span>
+              <span class="complementary-products__pix-discount">({{ settings.cart_pix_discount | default: 5 }}% OFF)</span>
+            </div>
+
+            {%- comment -%} Installments {%- endcomment -%}
+            <div class="complementary-products__installments">
+              <span class="complementary-products__installments-text">
+                ou até <strong data-installments-count>{{ product_installments }}x</strong> de 
+                <strong data-installment-price>{{ product.price | divided_by: product_installments | money }}</strong> sem juros
+              </span>
+            </div>
+          </div>
+
+          {%- comment -%} Add to Cart Button {%- endcomment -%}
+          <button 
+            type="button"
+            class="btn btn--full complementary-products__add-btn"
+            data-add-selected
+            {% unless product.available %}disabled{% endunless %}
+          >
+            <span data-add-btn-text>{{ section.settings.add_button_text | default: 'Adicionar selecionados' }}</span>
+          </button>
+
+          {%- comment -%} Savings display {%- endcomment -%}
+          <div class="complementary-products__savings" data-savings-wrapper style="display: none;">
+            <span class="complementary-products__savings-text">
+              Você economiza: <strong data-savings-value>{{ 0 | money }}</strong>
+            </span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+  (function() {
+    const section = document.getElementById('ComplementaryProducts-{{ section.id }}');
+    if (!section) return;
+
+    const pixMultiplier = {{ pix_multiplier }};
+    const installmentsCount = {{ product_installments }};
+    const moneyFormat = {{ shop.money_format | json }};
+    
+    // Progressive discount settings
+    const progressiveDiscountEnabled = {{ section.settings.progressive_discount_enable | default: true }};
+    const discount2Products = {{ section.settings.discount_2_products | default: 5 }};
+    const discount3Products = {{ section.settings.discount_3_products | default: 10 }};
+    const discount2Label = {{ section.settings.discount_2_label | default: '5% OFF no combo!' | json }};
+    const discount3Label = {{ section.settings.discount_3_label | default: '10% OFF no combo completo!' | json }};
+    
+    // Product data
+    const productsData = [
+      {
+        id: {{ product.selected_or_first_available_variant.id }},
+        price: {{ product.price }},
+        comparePrice: {{ product.compare_at_price | default: 0 }},
+        available: {{ product.available }},
+        title: {{ product.title | json }}
+      }
+      {%- for comp_product in complementary_products limit: 2 -%}
+      ,{
+        id: {{ comp_product.selected_or_first_available_variant.id }},
+        price: {{ comp_product.price }},
+        comparePrice: {{ comp_product.compare_at_price | default: 0 }},
+        available: {{ comp_product.available }},
+        title: {{ comp_product.title | json }}
+      }
+      {%- endfor -%}
+    ];
+
+    // State
+    let selectedProducts = [0]; // Main product selected by default
+
+    // DOM elements
+    const checkboxes = section.querySelectorAll('[data-complementary-checkbox]');
+    const totalPriceEl = section.querySelector('[data-total-price]');
+    const originalPriceEl = section.querySelector('[data-original-price]');
+    const originalPriceWrapper = section.querySelector('[data-original-price-wrapper]');
+    const priceLabelEl = section.querySelector('[data-price-label]');
+    const pixPriceEl = section.querySelector('[data-pix-price]');
+    const installmentPriceEl = section.querySelector('[data-installment-price]');
+    const selectedCountEl = section.querySelector('[data-selected-count]');
+    const addBtn = section.querySelector('[data-add-selected]');
+    const addBtnText = section.querySelector('[data-add-btn-text]');
+    const savingsWrapper = section.querySelector('[data-savings-wrapper]');
+    const savingsValue = section.querySelector('[data-savings-value]');
+    const discountTag = section.querySelector('[data-discount-tag]');
+    const discountTagText = section.querySelector('[data-discount-tag-text]');
+
+    // Money formatter
+    function formatMoney(cents) {
+      const amount = (cents / 100).toFixed(2);
+      let formatted = moneyFormat;
+      const amountFormatted = amount.replace('.', ',');
+      const amountNoDecimals = Math.round(cents / 100).toString();
+      const amountWithDots = amountNoDecimals.replace(/\B(?=(\d{3})+(?!\d))/g, '.');
+      
+      formatted = formatted.replace(/\{\{\s*amount_no_decimals_with_comma_separator\s*\}\}/g, amountWithDots);
+      formatted = formatted.replace(/\{\{\s*amount_with_comma_separator\s*\}\}/g, amountFormatted);
+      formatted = formatted.replace(/\{\{\s*amount_no_decimals\s*\}\}/g, amountNoDecimals);
+      formatted = formatted.replace(/\{\{\s*amount_with_apostrophe_separator\s*\}\}/g, amount.replace('.', "'"));
+      formatted = formatted.replace(/\{\{\s*amount\s*\}\}/g, amountFormatted);
+
+      return formatted;
+    }
+
+    // Get progressive discount based on selected count
+    function getProgressiveDiscount(selectedCount) {
+      if (!progressiveDiscountEnabled) return { percent: 0, label: '' };
+      
+      if (selectedCount >= 3 && discount3Products > 0) {
+        return { percent: discount3Products, label: discount3Label };
+      } else if (selectedCount >= 2 && discount2Products > 0) {
+        return { percent: discount2Products, label: discount2Label };
+      }
+      return { percent: 0, label: '' };
+    }
+
+    // Update totals
+    function updateTotals() {
+      let totalPrice = 0;
+      let totalComparePrice = 0;
+      let selectedCount = 0;
+      let allAvailable = true;
+
+      selectedProducts.forEach(index => {
+        const product = productsData[index];
+        if (product) {
+          totalPrice += product.price;
+          totalComparePrice += product.comparePrice || product.price;
+          selectedCount++;
+          if (!product.available) {
+            allAvailable = false;
+          }
+        }
+      });
+
+      // Get progressive discount
+      const progressiveDiscount = getProgressiveDiscount(selectedCount);
+      const discountMultiplier = 1 - (progressiveDiscount.percent / 100);
+      const discountedPrice = Math.round(totalPrice * discountMultiplier);
+      const originalPrice = totalPrice;
+
+      // Update discount tag
+      if (discountTag) {
+        if (progressiveDiscount.percent > 0) {
+          discountTag.style.display = '';
+          if (discountTagText) discountTagText.textContent = progressiveDiscount.label;
+        } else {
+          discountTag.style.display = 'none';
+        }
+      }
+
+      // Update original price (show when progressive discount is applied)
+      if (originalPriceWrapper) {
+        if (progressiveDiscount.percent > 0) {
+          originalPriceWrapper.style.display = '';
+          if (originalPriceEl) originalPriceEl.textContent = formatMoney(originalPrice);
+          if (priceLabelEl) priceLabelEl.textContent = 'Com desconto:';
+        } else {
+          originalPriceWrapper.style.display = 'none';
+          if (priceLabelEl) priceLabelEl.textContent = 'Por:';
+        }
+      }
+
+      // Update DOM with discounted prices
+      if (totalPriceEl) totalPriceEl.textContent = formatMoney(discountedPrice);
+      if (pixPriceEl) pixPriceEl.textContent = formatMoney(Math.round(discountedPrice * pixMultiplier));
+      if (installmentPriceEl) installmentPriceEl.textContent = formatMoney(Math.round(discountedPrice / installmentsCount));
+      if (selectedCountEl) selectedCountEl.textContent = selectedCount;
+
+      // Calculate total savings (compare price + progressive discount)
+      const totalSavings = totalComparePrice - discountedPrice;
+
+      // Savings (show when there's any savings - either from compare_at_price or progressive discount)
+      if (savingsWrapper) {
+        if (totalSavings > 0) {
+          savingsWrapper.style.display = '';
+          if (savingsValue) savingsValue.textContent = formatMoney(totalSavings);
+        } else {
+          savingsWrapper.style.display = 'none';
+        }
+      }
+
+      // Button state
+      if (addBtn) {
+        addBtn.disabled = selectedCount === 0 || !allAvailable;
+        if (addBtnText) {
+          if (selectedCount === 0) {
+            addBtnText.textContent = 'Selecione ao menos um item';
+          } else if (!allAvailable) {
+            addBtnText.textContent = 'Produto indisponível';
+          } else {
+            addBtnText.textContent = '{{ section.settings.add_button_text | default: "Adicionar selecionados" }}';
+          }
+        }
+      }
+    }
+
+    // Checkbox handler
+    checkboxes.forEach(checkbox => {
+      checkbox.addEventListener('change', function() {
+        const index = parseInt(this.dataset.productIndex, 10);
+        const card = this.closest('.complementary-product-card');
+        
+        if (this.checked) {
+          if (!selectedProducts.includes(index)) {
+            selectedProducts.push(index);
+          }
+          if (card) card.classList.add('complementary-product-card--selected');
+        } else {
+          selectedProducts = selectedProducts.filter(i => i !== index);
+          if (card) card.classList.remove('complementary-product-card--selected');
+        }
+        
+        updateTotals();
+      });
+    });
+
+    // Add to cart handler
+    if (addBtn) {
+      addBtn.addEventListener('click', async function(e) {
+        e.preventDefault();
+        
+        if (selectedProducts.length === 0) return;
+        if (this.classList.contains('is-loading')) return;
+
+        // Add loading state (visual only, keeps same appearance)
+        this.classList.add('is-loading');
+
+        // Get current progressive discount
+        const progressiveDiscount = getProgressiveDiscount(selectedProducts.length);
+        const comboId = 'combo_' + Date.now();
+
+        // Build items with discount properties
+        const items = selectedProducts.map(index => {
+          const product = productsData[index];
+          const item = {
+            id: product.id,
+            quantity: 1
+          };
+
+          // Add properties if there's a progressive discount
+          if (progressiveDiscount.percent > 0) {
+            item.properties = {
+              '_combo_id': comboId,
+              '_combo_discount_percent': progressiveDiscount.percent.toString(),
+              '_combo_discount_label': progressiveDiscount.label,
+              '_combo_items_count': selectedProducts.length.toString()
+            };
+          }
+
+          return item;
+        });
+
+        try {
+          // Add items to cart
+          const response = await fetch('/cart/add.js', {
+            method: 'POST',
+            headers: {
+              'Content-Type': 'application/json'
+            },
+            body: JSON.stringify({ items })
+          });
+
+          if (!response.ok) throw new Error('Failed to add to cart');
+
+          // Update cart attributes with combo discount info
+          if (progressiveDiscount.percent > 0) {
+            await fetch('/cart/update.js', {
+              method: 'POST',
+              headers: {
+                'Content-Type': 'application/json'
+              },
+              body: JSON.stringify({
+                attributes: {
+                  'combo_discount_percent': progressiveDiscount.percent.toString(),
+                  'combo_discount_label': progressiveDiscount.label,
+                  'combo_id': comboId
+                }
+              })
+            });
+          }
+
+          // Remove loading state
+          this.classList.remove('is-loading');
+
+          // Open cart drawer if available
+          if (window.customCartDrawerInstance) {
+            const cart = await window.customCartDrawerInstance.loadCart();
+            window.customCartDrawerInstance.open();
+          }
+
+        } catch (error) {
+          console.error('Error adding to cart:', error);
+          this.classList.remove('is-loading');
+          alert('Erro ao adicionar produtos ao carrinho');
+        }
+      });
+    }
+
+    // Initialize
+    updateTotals();
+  })();
+</script>
+{%- endif -%}
+
+{% schema %}
+{
+  "name": "Produtos Complementares",
+  "tag": "section",
+  "class": "section-complementary-products",
+  "settings": [
+    {
+      "type": "text",
+      "id": "title",
+      "label": "Título",
+      "default": "Compre junto e economize"
+    },
+    {
+      "type": "text",
+      "id": "subtitle",
+      "label": "Subtítulo",
+      "default": "Produtos que combinam perfeitamente"
+    },
+    {
+      "type": "text",
+      "id": "summary_title",
+      "label": "Título do resumo",
+      "default": "Total selecionado"
+    },
+    {
+      "type": "text",
+      "id": "items_label",
+      "label": "Label de itens",
+      "default": "itens"
+    },
+    {
+      "type": "text",
+      "id": "add_button_text",
+      "label": "Texto do botão",
+      "default": "Adicionar selecionados"
+    },
+    {
+      "type": "header",
+      "content": "Desconto Progressivo"
+    },
+    {
+      "type": "checkbox",
+      "id": "progressive_discount_enable",
+      "label": "Habilitar desconto progressivo",
+      "default": true,
+      "info": "Aplica desconto extra ao selecionar mais produtos"
+    },
+    {
+      "type": "range",
+      "id": "discount_2_products",
+      "min": 0,
+      "max": 30,
+      "step": 1,
+      "unit": "%",
+      "label": "Desconto para 2 produtos",
+      "default": 5
+    },
+    {
+      "type": "text",
+      "id": "discount_2_label",
+      "label": "Label do desconto (2 produtos)",
+      "default": "5% OFF no combo!"
+    },
+    {
+      "type": "range",
+      "id": "discount_3_products",
+      "min": 0,
+      "max": 40,
+      "step": 1,
+      "unit": "%",
+      "label": "Desconto para 3 produtos",
+      "default": 10
+    },
+    {
+      "type": "text",
+      "id": "discount_3_label",
+      "label": "Label do desconto (3 produtos)",
+      "default": "10% OFF no combo completo!"
+    },
+    {
+      "type": "header",
+      "content": "Textos"
+    },
+    {
+      "type": "checkbox",
+      "id": "show_savings",
+      "label": "Mostrar economia",
+      "default": true
+    },
+    {
+      "type": "select",
+      "id": "container_width",
+      "label": "Largura do container",
+      "default": "page-width",
+      "options": [
+        {
+          "value": "page-width",
+          "label": "Page width"
+        },
+        {
+          "value": "page-width--medium",
+          "label": "Page width medium"
+        },
+        {
+          "value": "full-width",
+          "label": "Full width"
+        }
+      ]
+    },
+    {
+      "type": "select",
+      "id": "color_scheme",
+      "label": "Esquema de cores",
+      "default": "none",
+      "options": [
+        {
+          "value": "none",
+          "label": "Nenhum"
+        },
+        {
+          "value": "1",
+          "label": "1"
+        },
+        {
+          "value": "2",
+          "label": "2"
+        },
+        {
+          "value": "3",
+          "label": "3"
+        },
+        {
+          "value": "4",
+          "label": "4"
+        },
+        {
+          "value": "5",
+          "label": "5"
+        },
+        {
+          "value": "6",
+          "label": "6"
+        }
+      ]
+    },
+    {
+      "type": "range",
+      "id": "padding_top",
+      "min": 0,
+      "max": 100,
+      "step": 4,
+      "unit": "px",
+      "label": "Padding superior",
+      "default": 40
+    },
+    {
+      "type": "range",
+      "id": "padding_bottom",
+      "min": 0,
+      "max": 100,
+      "step": 4,
+      "unit": "px",
+      "label": "Padding inferior",
+      "default": 40
+    }
+  ],
+  "presets": [
+    {
+      "name": "Produtos Complementares"
+    }
+  ]
+}
+{% endschema %}
+
+{% style %}
+  .complementary-products-section {
+    padding-top: {{ section.settings.padding_top }}px;
+    padding-bottom: {{ section.settings.padding_bottom }}px;
+    font-family: 'Sora', 'Poppins', sans-serif;
+  }
+
+  .complementary-products__title {
+    font-family: 'Sora', 'Poppins', sans-serif;
+    font-weight: 600;
+    font-size: 28px;
+    line-height: 1.4;
+    color: #111111;
+    margin-bottom: 8px;
+  }
+
+  .complementary-products__subtitle {
+    font-family: 'Sora', 'Poppins', sans-serif;
+    font-weight: 400;
+    font-size: 16px;
+    line-height: 1.4;
+    color: #6e6e6e;
+    margin-bottom: 0;
+  }
+
+  @media (max-width: 768px) {
+    .complementary-products__title {
+      font-size: 22px;
+    }
+    .complementary-products__subtitle {
+      font-size: 14px;
+    }
+  }
+
+  .complementary-products__grid {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 20px;
+    align-items: stretch;
+  }
+
+  /* Product Card Styles */
+  .complementary-product-card {
+    background: #fff;
+    border: 2px solid var(--colorBorders, #e8e8e1);
+    border-radius: var(--roundness, 12px);
+    padding: 16px;
+    transition: all 0.3s ease;
+    height: 100%;
+    display: flex;
+    flex-direction: row;
+
+    @media (min-width: 768px) {
+      flex-direction: column;
+    }
+  }
+
+  .complementary-product-card--selected {
+    border-color: var(--colorButton, #fc0fc0);
+    box-shadow: 0 4px 16px rgba(252, 15, 192, 0.15);
+  }
+
+  .complementary-product-card--placeholder {
+    background: #f9f9f9;
+    border-style: dashed;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 300px;
+  }
+
+  .complementary-product-card__placeholder-text {
+    color: #ccc;
+    font-size: calc(var(--typeBaseSize) * 1.5);
+  }
+
+  .complementary-product-card__header {
+    display: flex;
+    align-items: flex-start;
+    gap: 12px;
+    margin-bottom: 12px;
+    position: absolute;
+    z-index: 2;
+  }
+
+  .complementary-product-card__checkbox-wrapper {
+    flex-shrink: 0;
+  }
+
+  .complementary-product-card__checkbox {
+    display: none;
+  }
+
+  .complementary-product-card__checkbox-label {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 24px;
+    height: 24px;
+    border: 2px solid #ccc;
+    border-radius: 6px;
+    cursor: pointer;
+    transition: all 0.2s ease;
+    background: #fff;
+  }
+
+  .complementary-product-card__checkbox-label:hover {
+    border-color: var(--colorButton, #fc0fc0);
+  }
+
+  .complementary-product-card__checkbox-label svg {
+    opacity: 0;
+    transition: opacity 0.2s ease;
+    width: 14px;
+    height: 14px;
+  }
+
+  .complementary-product-card__checkbox:checked + .complementary-product-card__checkbox-label {
+    background: var(--colorButton, #fc0fc0);
+    border-color: var(--colorButton, #fc0fc0);
+  }
+
+  .complementary-product-card__checkbox:checked + .complementary-product-card__checkbox-label svg {
+    opacity: 1;
+    color: #fff;
+  }
+
+  .complementary-product-card__main-badge {
+    font-family: var(--typeBasePrimary), var(--typeBaseFallback);
+    font-size: calc(var(--typeBaseSize) * 0.7);
+    font-weight: 600;
+    text-transform: uppercase;
+    background: var(--colorButton, #fc0fc0);
+    color: #fff;
+    padding: 4px 8px;
+    border-radius: var(--buttonRadius, 4px);
+    letter-spacing: 0.5px;
+  }
+
+  .complementary-product-card__image-wrapper {
+    position: relative;
+    margin-bottom: 12px;
+  }
+
+  .complementary-product-card__image-link {
+    display: block;
+    aspect-ratio: 1;
+    overflow: hidden;
+    border-radius: var(--roundness, 8px);
+    background: var(--colorSmallImageBg, #f9f9f9);
+  }
+
+  .complementary-product-card__image {
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+    transition: transform 0.3s ease;
+  }
+
+  .complementary-product-card:hover .complementary-product-card__image {
+    transform: scale(1.05);
+  }
+
+  .complementary-product-card__info {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    min-width: 9rem;
+  }
+
+  .complementary-product-card__title {
+    font-family: 'Sora', 'Poppins', sans-serif;
+    font-weight: 400;
+    font-size: 20px;
+    line-height: 1.4;
+    color: #111111;
+    text-decoration: none;
+    display: -webkit-box;
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    margin: 0;
+  }
+
+  .complementary-product-card__title:hover {
+    color: {{ settings.color_sale_tag | default: '#ff2dfc' }};
+  }
+
+  .complementary-product-card__pricing {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    text-align: left;
+  }
+
+  .complementary-product-card__compare-price {
+    font-family: 'Sora', 'Poppins', sans-serif;
+    font-weight: 400;
+    font-size: 14px;
+    line-height: 1.4;
+    color: #6e6e6e;
+    text-decoration: line-through;
+    margin: 0;
+  }
+
+  .complementary-product-card__price-row {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+
+  .complementary-product-card__price {
+    font-family: 'Sora', 'Poppins', sans-serif;
+    font-weight: 600;
+    font-size: 20px;
+    line-height: 1.4;
+    color: #111111;
+    margin: 0;
+  }
+
+  .complementary-product-card__discount-badge {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    padding: 2px 8px;
+    background: {{ settings.color_sale_tag | default: '#ff2dfc' }};
+    border-radius: 9999px;
+    font-family: 'Sora', 'Poppins', sans-serif;
+    font-weight: 700;
+    font-size: 14px;
+    line-height: 1;
+    color: #ffffff;
+    min-width: 34px;
+  }
+
+  .complementary-product-card__pix-price {
+    font-family: 'Sora', 'Poppins', sans-serif;
+    font-weight: 600;
+    font-size: 16px;
+    line-height: 1.4;
+    color: {{ settings.color_sale_tag | default: '#ff2dfc' }};
+    margin: 0;
+  }
+
+  .complementary-product-card__installments {
+    font-family: 'Sora', 'Poppins', sans-serif;
+    font-weight: 400;
+    font-size: 16px;
+    line-height: 1.4;
+    color: #6e6e6e;
+    margin: 0;
+  }
+
+  .complementary-product-card__sold-out {
+    font-family: 'Sora', 'Poppins', sans-serif;
+    font-weight: 600;
+    font-size: 14px;
+    line-height: 1.4;
+    color: {{ settings.color_savings_text | default: '#ff4e4e' }};
+    margin: 0;
+  }
+
+  @media (max-width: 768px) {
+    .complementary-product-card__title {
+      font-size: 14px;
+    }
+    .complementary-product-card__compare-price {
+      font-size: 10px;
+    }
+    .complementary-product-card__price {
+      font-size: 14px;
+    }
+    .complementary-product-card__discount-badge {
+      font-size: 8px;
+      padding: 2px 6px;
+    }
+    .complementary-product-card__pix-price {
+      font-size: 12px;
+    }
+    .complementary-product-card__installments {
+      font-size: 10px;
+    }
+  }
+
+  /* Summary Column Styles */
+  .complementary-products__summary {
+    background: linear-gradient(135deg, #fef7ff 0%, #fff5fc 100%);
+    border: 2px solid var(--colorButton, #fc0fc0);
+    border-radius: var(--roundness, 12px);
+    padding: 20px;
+    display: flex;
+    flex-direction: column;
+    height: 100%;
+  }
+
+  .complementary-products__summary-content {
+    display: flex;
+    flex-direction: column;
+    height: 100%;
+  }
+
+  .complementary-products__summary-header {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin-bottom: 16px;
+    flex-wrap: wrap;
+  }
+
+  .complementary-products__summary-label {
+    font-family: 'Sora', 'Poppins', sans-serif;
+    font-weight: 600;
+    font-size: 18px;
+    line-height: 1.4;
+    color: #111111;
+  }
+
+  .complementary-products__selected-count {
+    font-family: 'Sora', 'Poppins', sans-serif;
+    font-weight: 400;
+    font-size: 14px;
+    color: #6e6e6e;
+  }
+
+  /* Progressive Discount Tag */
+  .complementary-products__discount-tag {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    background: linear-gradient(135deg, #ff2dfc 0%, #ff6b9d 100%);
+    color: #fff;
+    padding: 10px 16px;
+    border-radius: 8px;
+    margin-bottom: 16px;
+    animation: pulse 2s ease-in-out infinite;
+  }
+
+  @keyframes pulse {
+    0%, 100% {
+      transform: scale(1);
+      box-shadow: 0 4px 12px rgba(255, 45, 252, 0.3);
+    }
+    50% {
+      transform: scale(1.02);
+      box-shadow: 0 6px 16px rgba(255, 45, 252, 0.4);
+    }
+  }
+
+  .complementary-products__discount-tag-icon {
+    font-size: 20px;
+    line-height: 1;
+  }
+
+  .complementary-products__discount-tag-text {
+    font-family: 'Sora', 'Poppins', sans-serif;
+    font-weight: 700;
+    font-size: 14px;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+  }
+
+  /* Original Price (before progressive discount) */
+  .complementary-products__original-price {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin-bottom: 4px;
+  }
+
+  .complementary-products__original-price-label {
+    font-family: 'Sora', 'Poppins', sans-serif;
+    font-weight: 400;
+    font-size: 14px;
+    color: #999;
+  }
+
+  .complementary-products__original-price-value {
+    font-family: 'Sora', 'Poppins', sans-serif;
+    font-weight: 500;
+    font-size: 18px;
+    color: #999;
+    text-decoration: line-through;
+  }
+
+  .complementary-products__summary-prices {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    margin-bottom: 20px;
+  }
+
+  .complementary-products__compare-price {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .complementary-products__compare-price-label {
+    font-family: 'Sora', 'Poppins', sans-serif;
+    font-weight: 400;
+    font-size: 14px;
+    color: #6e6e6e;
+  }
+
+  .complementary-products__compare-price-value {
+    font-family: 'Sora', 'Poppins', sans-serif;
+    font-weight: 400;
+    font-size: 14px;
+    color: #6e6e6e;
+    text-decoration: line-through;
+  }
+
+  .complementary-products__current-price {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .complementary-products__current-price-label {
+    font-family: 'Sora', 'Poppins', sans-serif;
+    font-weight: 400;
+    font-size: 14px;
+    color: #111111;
+  }
+
+  .complementary-products__current-price-value {
+    font-family: 'Sora', 'Poppins', sans-serif;
+    font-weight: 600;
+    font-size: 28px;
+    line-height: 1.4;
+    color: #111111;
+  }
+
+  .complementary-products__pix-price {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    flex-wrap: wrap;
+  }
+
+  .complementary-products__pix-badge {
+    font-family: 'Sora', 'Poppins', sans-serif;
+    font-weight: 700;
+    font-size: 10px;
+    background: {{ settings.color_sale_tag | default: '#ff2dfc' }};
+    color: #fff;
+    padding: 3px 8px;
+    border-radius: 9999px;
+    text-transform: uppercase;
+  }
+
+  .complementary-products__pix-value {
+    font-family: 'Sora', 'Poppins', sans-serif;
+    font-weight: 600;
+    font-size: 20px;
+    line-height: 1.4;
+    color: {{ settings.color_sale_tag | default: '#ff2dfc' }};
+  }
+
+  .complementary-products__pix-discount {
+    font-family: 'Sora', 'Poppins', sans-serif;
+    font-weight: 400;
+    font-size: 14px;
+    color: {{ settings.color_sale_tag | default: '#ff2dfc' }};
+  }
+
+  .complementary-products__installments {
+    font-family: 'Sora', 'Poppins', sans-serif;
+    font-weight: 400;
+    font-size: 16px;
+    line-height: 1.4;
+    color: #6e6e6e;
+  }
+
+  .complementary-products__installments strong {
+    color: #111111;
+  }
+
+  .complementary-products__add-btn {
+    display: block;
+    width: 100%;
+    padding: 12px;
+    background: {{ settings.color_button | default: '#000000' }};
+    border: none;
+    border-radius: 100px;
+    font-family: 'Sora', 'Poppins', sans-serif;
+    font-weight: 600;
+    font-size: 16px;
+    line-height: 1;
+    text-align: center;
+    color: {{ settings.color_button_text | default: '#ffffff' }};
+    text-decoration: none;
+    cursor: pointer;
+    transition: all 0.3s ease;
+    text-transform: none;
+  }
+
+  .complementary-products__add-btn:hover:not(:disabled) {
+    opacity: 0.9;
+    transform: translateY(-2px);
+    box-shadow: 0 4px 12px rgba(252, 15, 192, 0.3);
+  }
+
+  .complementary-products__add-btn:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+  }
+
+  .complementary-products__add-btn.is-loading {
+    pointer-events: none;
+    position: relative;
+  }
+
+  .complementary-products__add-btn.is-loading::after {
+    content: '';
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    width: 20px;
+    height: 20px;
+    margin-top: -10px;
+    margin-left: -10px;
+    border: 2px solid transparent;
+    border-top-color: currentColor;
+    border-radius: 50%;
+    animation: complementary-btn-spin 0.8s linear infinite;
+  }
+
+  .complementary-products__add-btn.is-loading span {
+    visibility: hidden;
+  }
+
+  @keyframes complementary-btn-spin {
+    to {
+      transform: rotate(360deg);
+    }
+  }
+
+  .complementary-products__savings {
+    margin-top: 12px;
+    padding: 10px;
+    background: rgba(255, 45, 252, 0.1);
+    border-radius: 8px;
+    text-align: center;
+  }
+
+  .complementary-products__savings-text {
+    font-family: 'Sora', 'Poppins', sans-serif;
+    font-weight: 400;
+    font-size: 14px;
+    color: {{ settings.color_sale_tag | default: '#ff2dfc' }};
+  }
+
+  .complementary-products__savings-text strong {
+    font-weight: 700;
+  }
+
+  /* Plus sign between products */
+  .complementary-products__item {
+    position: relative;
+  }
+
+  .complementary-products__item:not(:last-child)::after {
+    content: '+';
+    position: absolute;
+    right: -15px;
+    top: 50%;
+    transform: translateY(-50%);
+    font-size: 24px;
+    font-weight: 300;
+    color: #ccc;
+    z-index: 1;
+  }
+
+  .complementary-products__item:nth-child(3)::after {
+    content: '=';
+  }
+
+  /* Responsive */
+  @media (max-width: 1024px) {
+    .complementary-products__grid {
+      grid-template-columns: repeat(2, 1fr);
+    }
+
+    .complementary-products__item::after {
+      display: none;
+    }
+  }
+
+  @media (max-width: 768px) {
+    .complementary-products__grid {
+      grid-template-columns: 1fr;
+      gap: 16px;
+    }
+
+    .complementary-products__summary {
+      grid-column: span 1;
+      padding: 16px;
+    }
+
+    .complementary-product-card {
+      padding: 12px;
+    }
+
+    .complementary-products__summary-label {
+      font-size: 16px;
+    }
+
+    .complementary-products__selected-count {
+      font-size: 12px;
+    }
+
+    .complementary-products__discount-tag {
+      padding: 8px 12px;
+      margin-bottom: 12px;
+    }
+
+    .complementary-products__discount-tag-icon {
+      font-size: 16px;
+    }
+
+    .complementary-products__discount-tag-text {
+      font-size: 12px;
+    }
+
+    .complementary-products__original-price-value {
+      font-size: 16px;
+    }
+
+    .complementary-products__current-price-value {
+      font-size: 22px;
+    }
+
+    .complementary-products__pix-value {
+      font-size: 16px;
+    }
+
+    .complementary-products__installments {
+      font-size: 12px;
+    }
+
+    .complementary-products__add-btn {
+      font-size: 14px;
+      padding: 10px;
+    }
+  }
+{% endstyle %}

@@ -1,0 +1,235 @@
+{%- style -%}
+  .section-{{ section.id }}-padding {
+    padding-top: {{ section.settings.padding_top | times: 0.75 | round: 0 }}px;
+    padding-bottom: {{ section.settings.padding_bottom | times: 0.75 | round: 0 }}px;
+    background-color: {{ section.settings.color_bg }};
+  }
+  
+  .benefits-marquee--{{ section.id }} {
+    overflow: hidden;
+    display: flex;
+    flex-direction: row;
+    justify-content: unset; /* Default for scrolling */
+    background-color: {{ section.settings.color_bg }};
+  }
+
+  /* Container for the items */
+  .benefits-marquee--{{ section.id }} .benefits-marquee__container {
+    list-style: none;
+    display: flex;
+    flex-direction: row;
+    margin: 0;
+    padding: 0;
+    gap: {{ section.settings.gap }}px; /* Adjustable gap */
+  }
+
+  /* Scrolling Animation */
+  .benefits-marquee--{{ section.id }} .benefits-marquee__container.scrolling {
+    animation: scroll {{ section.settings.speed }}s linear infinite;
+    display: flex;
+    flex-wrap: nowrap;
+    white-space: nowrap;
+  }
+  
+  /* Pause on hover */
+  .benefits-marquee--{{ section.id }}:hover .benefits-marquee__container.scrolling {
+    animation-play-state: paused;
+  }
+
+  @keyframes scroll {
+    0% { transform: translate(0); }
+    100% { transform: translate(-50%); }
+  }
+
+  /* Individual Item Styling */
+  .benefits-marquee--{{ section.id }} .benefits-marquee__content {
+    flex-shrink: 0;
+    white-space: nowrap;
+  }
+
+  .benefits-marquee--{{ section.id }} .benefits-marquee__content a {
+    display: flex;
+    align-items: center; /* Center vertically */
+    text-decoration: none;
+    gap: 1rem;
+    color: {{ section.settings.color_text }};
+  }
+
+  .benefits-marquee--{{ section.id }} .benefits-marquee__content img {
+    width: {{ section.settings.icon_size }}px;
+    height: {{ section.settings.icon_size }}px;
+    object-fit: contain;
+    display: block;
+  }
+
+  .benefits-marquee--{{ section.id }} .benefits-marquee__content span {
+    font-family: var(--font-body-family); /* Use theme font */
+    font-weight: 600;
+    font-size: {{ section.settings.text_size }}px;
+    white-space: nowrap;
+    color: {{ section.settings.color_text }};
+  }
+
+  @media screen and (min-width: 750px) {
+    .section-{{ section.id }}-padding {
+      padding-top: {{ section.settings.padding_top }}px;
+      padding-bottom: {{ section.settings.padding_bottom }}px;
+    }
+  }
+{%- endstyle -%}
+
+<div class="section-{{ section.id }}-padding">
+  <div class="benefits-marquee--{{ section.id }}" role="marquee">
+    <ul class="benefits-marquee__container scrolling">
+      {%- for i in (1..2) -%} {% comment %} Duplicate loop for seamless scroll {% endcomment %}
+        {%- for block in section.blocks -%}
+          <li class="benefits-marquee__content" {{ block.shopify_attributes }}>
+            <a href="{{ block.settings.link | default: '#' }}">
+              {%- if block.settings.image != blank -%}
+                {{ block.settings.image | image_url: width: section.settings.icon_size | image_tag: loading: 'lazy', alt: block.settings.text }}
+              {%- endif -%}
+              
+              {%- if block.settings.text != blank -%}
+                <div class="benefits-marquee__content_text">
+                  <span>{{ block.settings.text }}</span>
+                </div>
+              {%- endif -%}
+            </a>
+          </li>
+        {%- endfor -%}
+      {%- endfor -%}
+    </ul>
+  </div>
+</div>
+
+{% schema %}
+{
+  "name": "Benefits Marquee",
+  "settings": [
+    {
+      "type": "header",
+      "content": "Colors"
+    },
+    {
+      "type": "color",
+      "id": "color_bg",
+      "label": "Background Color",
+      "default": "#e4e8ef"
+    },
+    {
+      "type": "color",
+      "id": "color_text",
+      "label": "Text Color",
+      "default": "#00388a"
+    },
+    {
+      "type": "header",
+      "content": "Layout & Animation"
+    },
+    {
+      "type": "range",
+      "id": "speed",
+      "min": 5,
+      "max": 60,
+      "step": 1,
+      "unit": "s",
+      "label": "Scroll Speed",
+      "default": 20
+    },
+    {
+      "type": "range",
+      "id": "gap",
+      "min": 10,
+      "max": 100,
+      "step": 5,
+      "unit": "px",
+      "label": "Gap between items",
+      "default": 40
+    },
+     {
+      "type": "range",
+      "id": "icon_size",
+      "min": 10,
+      "max": 100,
+      "step": 2,
+      "unit": "px",
+      "label": "Icon Size",
+      "default": 30
+    },
+    {
+      "type": "range",
+      "id": "text_size",
+      "min": 10,
+      "max": 40,
+      "step": 1,
+      "unit": "px",
+      "label": "Text Size",
+      "default": 14
+    },
+    {
+      "type": "header",
+      "content": "Section Padding"
+    },
+    {
+      "type": "range",
+      "id": "padding_top",
+      "min": 0,
+      "max": 100,
+      "step": 4,
+      "unit": "px",
+      "label": "Top Padding",
+      "default": 12
+    },
+    {
+      "type": "range",
+      "id": "padding_bottom",
+      "min": 0,
+      "max": 100,
+      "step": 4,
+      "unit": "px",
+      "label": "Bottom Padding",
+      "default": 12
+    }
+  ],
+  "blocks": [
+    {
+      "type": "benefit",
+      "name": "Benefit",
+      "settings": [
+        {
+          "type": "image_picker",
+          "id": "image",
+          "label": "Icon"
+        },
+        {
+          "type": "text",
+          "id": "text",
+          "label": "Text",
+          "default": "Free Shipping"
+        },
+        {
+          "type": "url",
+          "id": "link",
+          "label": "Link"
+        }
+      ]
+    }
+  ],
+  "presets": [
+    {
+      "name": "Benefits Marquee",
+      "blocks": [
+        {
+          "type": "benefit"
+        },
+        {
+          "type": "benefit"
+        },
+         {
+          "type": "benefit"
+        }
+      ]
+    }
+  ]
+}
+{% endschema %}

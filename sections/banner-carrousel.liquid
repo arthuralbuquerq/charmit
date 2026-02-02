@@ -1,0 +1,276 @@
+{%- liquid
+  assign blocks = section.blocks
+-%}
+
+<banner-carrousel>
+  <div class="blaze-slider">
+    <div class="blaze-container">
+      <div class="blaze-track-container">
+        <button class="blaze-prev" aria-label="Slide Anterior">
+          {{ 'arrow-next.svg' | inline_asset_content }}
+        </button> 
+        <div class="blaze-track">
+          {%- for block in blocks -%}
+            {%- assign is_first_slide = forloop.first -%}
+            {%- if block.settings.banner_url != blank -%}
+              <a href="{{ block.settings.banner_url }}" class="blaze-slide banner__slide banner__slide--link{% if is_first_slide %} first-banner{% endif %}">
+            {%- else -%}
+              <div class="blaze-slide banner__slide{% if is_first_slide %} first-banner{% endif %}">
+            {%- endif -%}
+              <div class="banner__text-content">
+                <div class="banner__text-content__title">{{ block.settings.title }}</div>
+                <p class="banner__text-content__subtitle">{{ block.settings.subtitle }}</p>
+                {%- if block.settings.text_button != blank -%}
+                  <a
+                    href="{{ block.settings.url_button }}"
+                    class="banner__text-content__button">
+                    {{ block.settings.text_button }}
+                  </a>
+                {%- endif -%}
+              </div>
+
+              {%- if block.type == 'image' -%}
+                <img
+                  srcset="{{ block.settings.image_desktop | image_url: width: '320px' }} 320w,
+                          {{ block.settings.image_desktop | image_url: width: '480px' }} 480w,
+                          {{ block.settings.image_desktop | image_url: width: '640px' }} 640w,
+                          {{ block.settings.image_desktop | image_url: width: '800px' }} 800w,
+                          {{ block.settings.image_desktop | image_url: width: '960px' }} 960w,
+                          {{ block.settings.image_desktop | image_url: width: '1200px' }} 1200w,
+                          {{ block.settings.image_desktop | image_url: width: '1600px' }} 1600w"
+                  sizes="(max-width: 320px) 280px,
+                      (max-width: 480px) 440px,
+                      (max-width: 640px) 600px,
+                      (max-width: 800px) 760px,
+                      (max-width: 960px) 920px,
+                      (max-width: 1200px) 1160px,
+                      1600px"
+                  src="{{ block.settings.image_desktop | image_url: width: 1920 }}"
+                  class="banner__image desktop"
+                  alt="{{ block.settings.alt }}"
+                  height="auto"
+                  width="100%"
+                  loading="{% if is_first_slide %}eager{% else %}lazy{% endif %}"
+                  style="transition: none;"
+                >
+                <img
+                  srcset="{{ block.settings.image_mobile | image_url: width: '320px' }} 320w,
+                          {{ block.settings.image_mobile | image_url: width: '480px' }} 480w,
+                          {{ block.settings.image_mobile | image_url: width: '640px' }} 640w,
+                          {{ block.settings.image_mobile | image_url: width: '800px' }} 800w"
+                  sizes="(max-width: 320px) 280px,
+                      (max-width: 480px) 440px,
+                      (max-width: 640px) 600px,
+                      (max-width: 800px) 760px"
+                  src="{{ block.settings.image_mobile | image_url: width: 390 }}"
+                  class="banner__image mobile"
+                  alt="{{ block.settings.alt }}"
+                  height="auto"
+                  width="100%"
+                  loading="{% if is_first_slide %}eager{% else %}lazy{% endif %}"
+                  style="transition: none;"
+                >
+                {%- if block.settings.show_controls == true -%}
+                  <div class="banner__video-play"
+                    {%- if block.settings.autoplay == false -%} active {%- endif -%}
+                  >
+                    {{ 'play.svg' | inline_asset_content }}     
+                  </div>
+                {%- endif -%}
+              {%- else -%}
+                <video
+                  width="1920"
+                  autoplay
+                  loop
+                  muted
+                  playsinline
+                  class="banner__video desktop"
+                >
+                  <source src="{{ block.settings.video_desktop.sources[1].url }}" type="video/mp4"> 
+                </video>
+                <video
+                  width="390"
+                  autoplay
+                  loop
+                  muted
+                  playsinline
+                  class="banner__video mobile"
+                >
+                  <source src="{{ block.settings.video_mobile.sources[1].url }}" type="video/mp4"> 
+                </video>
+              {%- endif -%}
+            {%- if block.settings.banner_url != blank -%}
+              </a>
+            {%- else -%}
+              </div>
+            {%- endif -%}
+          {%- endfor -%}
+        </div>
+        <div class="blaze-pagination blaze-pagination-banner-carrousel">
+          {%- for block in blocks -%}
+            <div class="progress-bar-item" data-slide-index="{{ forloop.index0 }}">
+              <div class="progress-bar-fill"></div>
+            </div>
+          {%- endfor -%}
+        </div>
+        <button class="blaze-next" aria-label="Próximo Slide">
+          {{ 'arrow-next.svg' | inline_asset_content }}
+        </button>
+      </div>
+    </div>
+  </div>
+</banner-carrousel>
+
+{% schema %}
+{
+  "name": "Banner Carrossel",
+  "settings": [],
+  "blocks": [
+    {
+      "type": "image",
+      "name": "Imagem",
+      "settings": [
+        {
+          "type": "header",
+          "content": "Imagens"
+        },
+        {
+          "type": "image_picker",
+          "id": "image_desktop",
+          "label": "Imagem Desktop",
+          "info": "Imagem para desktop (recomendado: 1920x800px)"
+        },
+        {
+          "type": "image_picker",
+          "id": "image_mobile",
+          "label": "Imagem Mobile",
+          "info": "Imagem para mobile (recomendado: 390x600px)"
+        },
+        {
+          "type": "text",
+          "id": "alt",
+          "label": "Texto alternativo",
+          "info": "Descrição da imagem para acessibilidade"
+        },
+        {
+          "type": "header",
+          "content": "Conteúdo"
+        },
+        {
+          "type": "richtext",
+          "id": "title",
+          "label": "Título",
+          "default": "<p>Charmit</p>"
+        },
+        {
+          "type": "text",
+          "id": "subtitle",
+          "label": "Subtítulo",
+          "default": "Descubra a magia dos seus momentos especiais."
+        },
+        {
+          "type": "text",
+          "id": "text_button",
+          "label": "Texto do Botão",
+          "default": "Ver mais"
+        },
+        {
+          "type": "text",
+          "id": "url_button",
+          "label": "URL do Botão"
+        },
+        {
+          "type": "header",
+          "content": "Link do Banner"
+        },
+        {
+          "type": "url",
+          "id": "banner_url",
+          "label": "URL do Banner",
+          "info": "Se preenchido, o banner inteiro será clicável. Deixe vazio se não quiser link no banner."
+        },
+        {
+          "type": "header",
+          "content": "Controles de Vídeo"
+        },
+        {
+          "type": "checkbox",
+          "id": "show_controls",
+          "label": "Mostrar controles de vídeo",
+          "default": false
+        },
+        {
+          "type": "checkbox",
+          "id": "autoplay",
+          "label": "Reproduzir automaticamente",
+          "default": true
+        }
+      ]
+    },
+    {
+      "type": "video",
+      "name": "Vídeo",
+      "settings": [
+        {
+          "type": "header",
+          "content": "Vídeos"
+        },
+        {
+          "type": "video",
+          "id": "video_desktop",
+          "label": "Vídeo Desktop",
+          "info": "Vídeo para desktop"
+        },
+        {
+          "type": "video",
+          "id": "video_mobile",
+          "label": "Vídeo Mobile",
+          "info": "Vídeo para mobile"
+        },
+        {
+          "type": "header",
+          "content": "Conteúdo"
+        },
+        {
+          "type": "richtext",
+          "id": "title",
+          "label": "Título",
+          "default": "<p>Charmit</p>"
+        },
+        {
+          "type": "text",
+          "id": "subtitle",
+          "label": "Subtítulo",
+          "default": "Descubra a magia dos seus momentos especiais."
+        },
+        {
+          "type": "text",
+          "id": "text_button",
+          "label": "Texto do Botão",
+          "default": "Ver mais"
+        },
+        {
+          "type": "text",
+          "id": "url_button",
+          "label": "URL do Botão"
+        },
+        {
+          "type": "header",
+          "content": "Link do Banner"
+        },
+        {
+          "type": "url",
+          "id": "banner_url",
+          "label": "URL do Banner",
+          "info": "Se preenchido, o banner inteiro será clicável. Deixe vazio se não quiser link no banner."
+        }
+      ]
+    }
+  ],
+  "presets": [
+    {
+      "name": "Banner Carrossel"
+    }
+  ]
+}
+{% endschema %}

@@ -1,0 +1,136 @@
+<div class="search-content">
+  <div class="page-width page-content">
+    {%- if search.performed -%}
+      {%- if search.results_count == 0 -%}
+        <div class="search-results-header">
+          <p>
+            <span>Mostrando resultados para:</span>
+            <strong> "{{ search.terms | escape | replace: '*', '' }}"</strong>
+          </p>
+          <p>{{ search.results_count }} resultados totais</p>
+        </div>
+        <div class="search-empty-state">
+          <p>Nenhum produto foi encontrado para sua busca</p>
+          <p>Explore nosso catálogo e descubra o que combina com você.</p>
+        </div>
+      {%- else -%}
+        {%- liquid
+          assign paginate_by = section.settings.products_per_page | default: 20
+          assign current_filter_size = 0
+          for filter in search.filters
+            assign current_filter_size = current_filter_size | plus: filter.active_values.size
+          endfor
+        -%}
+        
+        <div class="search-results-header">
+          <p>
+            <span>Mostrando resultados para:</span>
+            <strong> "{{ search.terms | escape | replace: '*', '' }}"</strong>
+          </p>
+          <p>{{ search.results_count }} resultados totais</p>
+        </div>
+        
+        <div
+          id="CollectionAjaxResult"
+          class="collection-content"
+          data-section-id="{{ section.id }}"
+          data-section-type="collection-template"
+          data-collection-template="true"
+        >
+          <div id="CollectionAjaxContent">
+            <div>
+              {%- paginate search.results by paginate_by -%}
+
+              {%- comment -%} Filtros dinâmicos sticky {%- endcomment -%}
+              {%- if search and search.filters.size > 0 -%}
+                {%- render 'collection-dynamic-filters',
+                  collection: search,
+                  priority_filters: section.settings.priority_filters,
+                  enable_color_swatches: section.settings.enable_dynamic_filters_color_swatches,
+                  section_id: section.id
+                -%}
+              {%- endif -%}
+
+              {%- render 'collection-grid'
+                collection: search,
+                items: search.results,
+                grid_style: section.settings.grid_style,
+                quick_shop_enable: settings.quick_shop_enable,
+                priority_filters: section.settings.priority_filters,
+                enable_color_swatches: section.settings.enable_dynamic_filters_color_swatches,
+                section_id: section.id
+              -%}
+
+              {%- liquid
+                if paginate.pages > 1
+                  render 'pagination-load-more', paginate: paginate
+                endif
+              -%}
+
+              {%- endpaginate -%}
+            </div>
+          </div>
+        </div>
+      {%- endif -%}
+
+    {%- endif -%}
+  </div>
+</div>
+
+{% schema %}
+{
+  "name": "t:sections.main-search.name",
+  "settings": [
+    {
+      "type": "header",
+      "content": "Filtros Dinâmicos"
+    },
+    {
+      "type": "text",
+      "id": "priority_filters",
+      "label": "Filtros Prioritários",
+      "default": "Estilo,Material,Cor,Preço",
+      "info": "Lista de filtros prioritários separados por vírgula (ex: Estilo,Material,Cor,Preço)"
+    },
+    {
+      "type": "checkbox",
+      "id": "enable_dynamic_filters_color_swatches",
+      "label": "Ativar Swatches de Cor nos Filtros Dinâmicos",
+      "default": true
+    },
+    {
+      "type": "header",
+      "content": "Configurações do Grid"
+    },
+    {
+      "type": "range",
+      "id": "products_per_page",
+      "label": "Produtos por página",
+      "min": 12,
+      "max": 48,
+      "step": 4,
+      "default": 20
+    },
+    {
+      "type": "select",
+      "id": "grid_style",
+      "label": "t:sections.main-search.settings.grid_style.label",
+      "default": "small",
+      "options": [
+        {
+          "value": "large",
+          "label": "t:sections.main-search.settings.grid_style.options.large.label"
+        },
+        {
+          "value": "small",
+          "label": "t:sections.main-search.settings.grid_style.options.small.label"
+        },
+        {
+          "value": "list",
+          "label": "t:sections.main-search.settings.grid_style.options.list.label"
+        }
+      ]
+    }
+  ]
+}
+{% endschema %}

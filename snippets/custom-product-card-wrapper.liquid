@@ -1,0 +1,14 @@
+{%- comment -%}
+  Wrapper para usar custom-product-card em seções que esperam a estrutura do product-grid-item
+{%- endcomment -%}
+
+<div
+  class="grid-item grid-product {{ classes }} {% if product.available %} grid-product__available {% endif %}"
+  data-product-handle="{{ product.handle }}"
+  data-product-id="{{ product.id }}"
+  data-variant-id="{{ product.selected_or_first_available_variant.id }}"
+>
+  <div class="grid-item__content">
+    {%- render 'custom-product-card', product: product, show_new_badge: show_new_badge -%}
+  </div>
+</div>

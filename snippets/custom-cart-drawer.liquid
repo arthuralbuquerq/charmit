@@ -1,0 +1,563 @@
+{%- comment -%}
+  Custom Cart Drawer - Design moderno baseado no Figma
+  Design inspirado em Plenitude Distribuidora
+{%- endcomment -%}
+
+<style>
+  :root {
+    --cart-checkout-btn-color: {{ settings.cart_checkout_btn_color | default: '#28a745' }};
+    --cart-pix-price-color: {{ settings.cart_pix_price_color | default: '#28a745' }};
+  }
+</style>
+
+{%- assign pix_discount_percent = settings.cart_pix_discount | default: 5 -%}
+{%- assign pix_discount = pix_discount_percent | times: 1.0 | divided_by: 100.0 -%}
+{%- assign pix_multiplier = 1.0 | minus: pix_discount -%}
+{%- assign installments = settings.cart_installments | default: 12 -%}
+
+{%- liquid
+  assign checkpoint_1_str = settings.cart_checkpoint_1_value | default: "199.00" | strip
+  if checkpoint_1_str contains "."
+    assign parts = checkpoint_1_str | split: "."
+    assign int_part = parts[0] | replace: ",", ""
+    assign dec_part = parts[1] | default: "00"
+    if dec_part.size == 1
+      assign dec_part = dec_part | append: "0"
+    endif
+    assign checkpoint_1_value = int_part | append: dec_part | times: 1
+  else
+    assign checkpoint_1_value = checkpoint_1_str | times: 100
+  endif
+
+  assign checkpoint_2_enabled = settings.cart_checkpoint_2_enable
+  if checkpoint_2_enabled
+    assign checkpoint_2_str = settings.cart_checkpoint_2_value | default: "300.00" | strip
+    if checkpoint_2_str contains "."
+      assign parts = checkpoint_2_str | split: "."
+      assign int_part = parts[0] | replace: ",", ""
+      assign dec_part = parts[1] | default: "00"
+      if dec_part.size == 1
+        assign dec_part = dec_part | append: "0"
+      endif
+      assign checkpoint_2_value = int_part | append: dec_part | times: 1
+    else
+      assign checkpoint_2_value = checkpoint_2_str | times: 100
+    endif
+  endif
+
+  assign checkpoint_3_enabled = settings.cart_checkpoint_3_enable
+  if checkpoint_3_enabled
+    assign checkpoint_3_str = settings.cart_checkpoint_3_value | default: "450.00" | strip
+    if checkpoint_3_str contains "."
+      assign parts = checkpoint_3_str | split: "."
+      assign int_part = parts[0] | replace: ",", ""
+      assign dec_part = parts[1] | default: "00"
+      if dec_part.size == 1
+        assign dec_part = dec_part | append: "0"
+      endif
+      assign checkpoint_3_value = int_part | append: dec_part | times: 1
+    else
+      assign checkpoint_3_value = checkpoint_3_str | times: 100
+    endif
+  endif
+
+  comment Determinar checkpoint ativo
+  assign current_checkpoint_value = checkpoint_1_value
+  assign current_checkpoint_label = settings.cart_checkpoint_1_label | default: "FRETE GRÁTIS"
+  assign current_checkpoint_message = settings.cart_checkpoint_1_message_progress | default: "Faltam [remaining] para FRETE GRÁTIS!"
+  assign current_checkpoint_achieved = settings.cart_checkpoint_1_message_achieved | default: "Parabéns! Você ganhou FRETE GRÁTIS!"
+  assign max_checkpoint_value = checkpoint_1_value
+  
+  if cart.total_price >= checkpoint_1_value and checkpoint_2_enabled and cart.total_price < checkpoint_2_value
+    assign current_checkpoint_value = checkpoint_2_value
+    assign current_checkpoint_label = settings.cart_checkpoint_2_label
+    assign current_checkpoint_message = settings.cart_checkpoint_2_message_progress
+    assign current_checkpoint_achieved = settings.cart_checkpoint_2_message_achieved
+  endif
+  
+  if cart.total_price >= checkpoint_2_value and checkpoint_3_enabled and cart.total_price < checkpoint_3_value
+    assign current_checkpoint_value = checkpoint_3_value
+    assign current_checkpoint_label = settings.cart_checkpoint_3_label
+    assign current_checkpoint_message = settings.cart_checkpoint_3_message_progress
+    assign current_checkpoint_achieved = settings.cart_checkpoint_3_message_achieved
+  endif
+  
+  if checkpoint_2_enabled and checkpoint_2_value > max_checkpoint_value
+    assign max_checkpoint_value = checkpoint_2_value
+  endif
+  
+  if checkpoint_3_enabled and checkpoint_3_value > max_checkpoint_value
+    assign max_checkpoint_value = checkpoint_3_value
+  endif
+  
+  assign checkpoint_progress = cart.total_price | times: 100 | divided_by: current_checkpoint_value
+  if checkpoint_progress > 100
+    assign checkpoint_progress = 100
+  endif
+  
+  assign has_checkpoint = false
+  if cart.total_price >= current_checkpoint_value
+    assign has_checkpoint = true
+  endif
+  
+  assign remaining_for_checkpoint = current_checkpoint_value | minus: cart.total_price
+  
+  assign all_checkpoints_achieved = false
+  if cart.total_price >= max_checkpoint_value
+    assign all_checkpoints_achieved = true
+  endif
+endcomment
+-%}
+
+{%- comment -%} Cálculos de preços {%- endcomment -%}
+{%- assign cart_subtotal = cart.items_subtotal_price | default: cart.total_price | money_without_trailing_zeros -%}
+{%- assign cart_total = cart.total_price | money_without_trailing_zeros -%}
+{%- assign cart_total_pix = cart.total_price | times: pix_multiplier | money_without_trailing_zeros -%}
+{%- assign cart_installment = cart.total_price | divided_by: installments | money_without_trailing_zeros -%}
+{%- assign has_cart_discount = cart.cart_level_discount_applications != blank -%}
+
+<div class="custom-cart-drawer" data-custom-cart-drawer>
+  <div class="custom-cart-drawer__overlay" data-cart-overlay></div>
+  
+  <div class="custom-cart-drawer__wrapper">
+    {%- if cart.item_count > 0 and settings.orderbump_enable -%}
+      {%- liquid
+        assign cart_product_ids = ''
+        assign related_product_ids = ''
+        assign max_orderbump_products = settings.orderbump_max_products | default: 3
+        
+        for item in cart.items
+          assign cart_product_ids = cart_product_ids | append: item.product_id | append: ','
+        endfor
+      -%}
+      
+      {%- assign orderbump_count = 0 -%}
+      {%- for item in cart.items -%}
+        {%- if orderbump_count >= max_orderbump_products -%}
+          {%- break -%}
+        {%- endif -%}
+        {%- for collection in item.product.collections -%}
+          {%- if orderbump_count >= max_orderbump_products -%}
+            {%- break -%}
+          {%- endif -%}
+          {%- for related_product in collection.products -%}
+            {%- if orderbump_count >= max_orderbump_products -%}
+              {%- break -%}
+            {%- endif -%}
+            {%- unless cart_product_ids contains related_product.id -%}
+              {%- unless related_product_ids contains related_product.id -%}
+                {%- if related_product.available -%}
+                  {%- assign related_product_ids = related_product_ids | append: related_product.id | append: ',' -%}
+                  {%- assign orderbump_count = orderbump_count | plus: 1 -%}
+                {%- endif -%}
+              {%- endunless -%}
+            {%- endunless -%}
+          {%- endfor -%}
+        {%- endfor -%}
+      {%- endfor -%}
+      
+      {%- if orderbump_count > 0 -%}
+        <div class="custom-cart-drawer__orderbump-sidebar" data-orderbump-sidebar>
+          <div class="custom-orderbump-sidebar">
+            <div class="custom-orderbump-sidebar__header">
+              <button 
+                type="button" 
+                class="custom-orderbump-sidebar__nav custom-orderbump-sidebar__nav--prev"
+                data-orderbump-sidebar-prev
+                aria-label="Produto anterior"
+              >
+                <svg width="32" height="32" viewBox="0 0 32 32" fill="none">
+                  <path d="M16 20L16 12M16 12L10 18M16 12L22 18" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+                </svg>
+              </button>
+            </div>
+            <div class="custom-orderbump-sidebar__carousel" data-orderbump-sidebar-carousel>
+              {%- assign rendered_product_ids = '' -%}
+              {%- for item in cart.items -%}
+                {%- for collection in item.product.collections -%}
+                  {%- for related_product in collection.products -%}
+                    {%- unless cart_product_ids contains related_product.id -%}
+                      {%- unless rendered_product_ids contains related_product.id -%}
+                        {%- if related_product.available -%}
+                          {%- if related_product_ids contains related_product.id -%}
+                            {%- assign discount_percent = settings.orderbump_discount_percent | default: 30 -%}
+                            {%- render 'custom-orderbump-item', product: related_product, discount_percent: discount_percent -%}
+                            {%- assign rendered_product_ids = rendered_product_ids | append: related_product.id | append: ',' -%}
+                          {%- endif -%}
+                        {%- endif -%}
+                      {%- endunless -%}
+                    {%- endunless -%}
+                  {%- endfor -%}
+                {%- endfor -%}
+              {%- endfor -%}
+            </div>
+            <div class="custom-orderbump-sidebar__footer">
+              <button 
+                type="button" 
+                class="custom-orderbump-sidebar__nav custom-orderbump-sidebar__nav--next"
+                data-orderbump-sidebar-next
+                aria-label="Próximo produto"
+              >
+                <svg width="32" height="32" viewBox="0 0 32 32" fill="none">
+                  <path d="M16 12L16 20M16 20L10 14M16 20L22 14" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+                </svg>
+              </button>
+            </div>
+          </div>
+        </div>
+      {%- endif -%}
+    {%- endif -%}
+    
+    <div class="custom-cart-drawer__container">
+    <div class="custom-cart-drawer__header">
+      <h2 class="custom-cart-drawer__title">{{ settings.cart_drawer_title | default: "CARRINHO" }}</h2>
+      <button 
+        type="button" 
+        class="custom-cart-drawer__close"
+        data-cart-close
+        aria-label="Fechar carrinho"
+      >
+        <svg width="22" height="22" viewBox="0 0 22 22" fill="none">
+          <path d="M6 6L16 16M16 6L6 16" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+        </svg>
+      </button>
+    </div>
+
+    {%- if settings.cart_progress_bar_enable -%}
+      <div class="custom-cart-drawer__shipping-bar{% unless cart.item_count > 0 %} is-hidden{% endunless %}">
+        <p class="custom-cart-drawer__shipping-text">
+          {%- if all_achieved -%}
+            🎉 Você desbloqueou todos os benefícios!
+          {%- elsif has_checkpoint -%}
+            ✅ {{ current_checkpoint_achieved }}
+          {%- else -%}
+            {%- assign remaining_formatted = remaining_for_checkpoint | money_without_trailing_zeros -%}
+            {%- capture progress_msg -%}{{ current_checkpoint_message }}{%- endcapture -%}
+            {{ progress_msg | replace: "[remaining]", remaining_formatted }}
+          {%- endif -%}
+        </p>
+        
+        <div class="custom-cart-drawer__checkpoint-info">
+          <span class="custom-cart-drawer__checkpoint-badge{% if cart.total_price >= checkpoint_1_value %} is-achieved{% elsif active_checkpoint == 1 %} is-active{% endif %}">
+            {{ settings.cart_checkpoint_1_label }}
+          </span>
+          
+          {%- if checkpoint_2_enabled -%}
+            <span class="custom-cart-drawer__checkpoint-badge{% if cart.total_price >= checkpoint_2_value %} is-achieved{% elsif active_checkpoint == 2 %} is-active{% endif %}">
+              {{ settings.cart_checkpoint_2_label }}
+            </span>
+          {%- endif -%}
+          
+          {%- if checkpoint_3_enabled -%}
+            <span class="custom-cart-drawer__checkpoint-badge{% if cart.total_price >= checkpoint_3_value %} is-achieved{% elsif active_checkpoint == 3 %} is-active{% endif %}">
+              {{ settings.cart_checkpoint_3_label }}
+            </span>
+          {%- endif -%}
+        </div>
+        
+        <div class="custom-cart-drawer__progress-bar">
+          <div 
+            class="custom-cart-drawer__progress-fill" 
+            style="width: {{ checkpoint_progress }}%"
+          ></div>
+        </div>
+      </div>
+    {%- endif -%}
+
+    <div class="custom-cart-drawer__products" data-cart-products>
+      {%- if cart.item_count > 0 -%}
+        <div class="custom-cart-drawer__items-wrapper">
+          {%- for item in cart.items -%}
+            {%- render 'custom-cart-drawer-item', item: item -%}
+          {%- endfor -%}
+        </div>
+      {%- else -%}
+        <div class="custom-cart-drawer__empty">
+          <svg width="64" height="64" viewBox="0 0 64 64" fill="none">
+            <path d="M44.15 52H19.85C17.71 52 15.96 50.29 15.96 48.2V25.59H48.03V48.21C48.03 50.29 46.29 52 44.15 52Z" stroke="currentColor" stroke-width="2"/>
+            <path d="M31.18 10C31.18 10 24.26 9.81 24.26 18.83C24.26 27.85 24.26 32.29 24.26 32.29" stroke="currentColor" stroke-width="2"/>
+            <path d="M31.18 10C31.18 10 38.09 9.81 38.09 18.83C38.09 27.85 38.09 32.29 38.09 32.29" stroke="currentColor" stroke-width="2"/>
+          </svg>
+          <p>Seu carrinho está vazio</p>
+          <a href="{{ routes.all_products_collection_url }}" class="custom-cart-drawer__continue-shopping">
+            Continuar Comprando
+          </a>
+        </div>
+      {%- endif -%}
+    </div>
+
+    {%- if settings.orderbump_enable -%}
+      {%- if cart.item_count > 0 -%}
+        {%- liquid
+          assign cart_product_ids = ''
+          assign related_product_ids = ''
+          assign max_orderbump_products = settings.orderbump_max_products | default: 3
+          
+          for item in cart.items
+            assign cart_product_ids = cart_product_ids | append: item.product_id | append: ','
+          endfor
+        -%}
+        
+        {%- assign orderbump_count = 0 -%}
+        {%- for item in cart.items -%}
+          {%- if orderbump_count >= max_orderbump_products -%}
+            {%- break -%}
+          {%- endif -%}
+          {%- for collection in item.product.collections -%}
+            {%- if orderbump_count >= max_orderbump_products -%}
+              {%- break -%}
+            {%- endif -%}
+            {%- for related_product in collection.products -%}
+              {%- if orderbump_count >= max_orderbump_products -%}
+                {%- break -%}
+              {%- endif -%}
+              {%- unless cart_product_ids contains related_product.id -%}
+                {%- unless related_product_ids contains related_product.id -%}
+                  {%- if related_product.available -%}
+                    {%- assign related_product_ids = related_product_ids | append: related_product.id | append: ',' -%}
+                    {%- assign orderbump_count = orderbump_count | plus: 1 -%}
+                  {%- endif -%}
+                {%- endunless -%}
+              {%- endunless -%}
+            {%- endfor -%}
+          {%- endfor -%}
+        {%- endfor -%}
+        
+        {%- if orderbump_count > 0 -%}
+          <div class="custom-cart-drawer__orderbump" data-orderbump-section>
+            <div class="custom-orderbump">
+              <div class="custom-orderbump__carousel" data-orderbump-carousel>
+                {%- assign rendered_product_ids = '' -%}
+                {%- for item in cart.items -%}
+                  {%- for collection in item.product.collections -%}
+                    {%- for related_product in collection.products -%}
+                      {%- unless cart_product_ids contains related_product.id -%}
+                        {%- unless rendered_product_ids contains related_product.id -%}
+                          {%- if related_product.available -%}
+                            {%- if related_product_ids contains related_product.id -%}
+                              {%- assign discount_percent = settings.orderbump_discount_percent | default: 30 -%}
+                              {%- render 'custom-orderbump-item', product: related_product, discount_percent: discount_percent -%}
+                              {%- assign rendered_product_ids = rendered_product_ids | append: related_product.id | append: ',' -%}
+                            {%- endif -%}
+                          {%- endif -%}
+                        {%- endunless -%}
+                      {%- endunless -%}
+                    {%- endfor -%}
+                  {%- endfor -%}
+                {%- endfor -%}
+              </div>
+              
+              {%- if orderbump_count > 1 -%}
+                <button 
+                  type="button" 
+                  class="custom-orderbump__nav custom-orderbump__nav--prev"
+                  data-orderbump-prev
+                  aria-label="Produto anterior"
+                >
+                  <svg width="32" height="32" viewBox="0 0 32 32" fill="none">
+                    <path d="M20 24L12 16L20 8" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+                  </svg>
+                </button>
+                <button 
+                  type="button" 
+                  class="custom-orderbump__nav custom-orderbump__nav--next"
+                  data-orderbump-next
+                  aria-label="Próximo produto"
+                >
+                  <svg width="32" height="32" viewBox="0 0 32 32" fill="none">
+                    <path d="M12 8L20 16L12 24" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+                  </svg>
+                </button>
+              {%- endif -%}
+            </div>
+          </div>
+        {%- endif -%}
+      {%- endif -%}
+    {%- endif -%}
+
+    <div class="custom-cart-drawer__clear{% unless cart.item_count > 0 %} is-hidden{% endunless %}">
+        <button 
+          type="button" 
+          class="custom-cart-drawer__clear-btn"
+          data-clear-cart
+        >
+          <svg width="18" height="18" viewBox="0 0 18 18" fill="none">
+            <path d="M3 5H15M6 5V3C6 2.44772 6.44772 2 7 2H11C11.5523 2 12 2.44772 12 3V5M8 8V13M10 8V13M4 5L5 15C5 15.5523 5.44772 16 6 16H12C12.5523 16 13 15.5523 13 15L14 5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/>
+          </svg>
+          {{ settings.cart_clear_button | default: "Limpar" }}
+        </button>
+      </div>
+
+    {%- comment -%} Discount Code Accordion {%- endcomment -%}
+    <div class="custom-cart-drawer__discount{% unless cart.item_count > 0 %} is-hidden{% endunless %}" data-discount-section>
+      <div class="custom-cart-discount">
+        <button 
+          type="button" 
+          class="custom-cart-discount__toggle"
+          data-discount-toggle
+          aria-expanded="false"
+          aria-controls="discount-content"
+        >
+          <span class="custom-cart-discount__toggle-text">Tem um cupom de desconto?</span>
+          <svg class="custom-cart-discount__toggle-icon" width="16" height="16" viewBox="0 0 16 16" fill="none">
+            <path d="M4 6L8 10L12 6" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+          </svg>
+        </button>
+        
+        <div class="custom-cart-discount__content" id="discount-content" data-discount-content>
+          <div class="custom-cart-discount__form">
+            <input 
+              type="text" 
+              class="custom-cart-discount__input"
+              placeholder="Código do cupom"
+              data-discount-input
+              aria-label="Código do cupom"
+            >
+            <button 
+              type="button" 
+              class="custom-cart-discount__apply-btn"
+              data-discount-apply
+              aria-label="Aplicar cupom"
+            >
+              Aplicar
+            </button>
+          </div>
+          
+          <div class="custom-cart-discount__message" data-discount-message></div>
+        </div>
+      </div>
+    </div>
+
+    {%- comment -%} Shipping Rates Modal Button {%- endcomment -%}
+    <div class="custom-cart-drawer__shipping{% unless cart.item_count > 0 %} is-hidden{% endunless %}" data-shipping-section>
+      <button 
+        type="button" 
+        class="custom-cart-shipping__toggle"
+        data-shipping-toggle
+        aria-label="Estimar as taxas de envio"
+      >
+        <span class="custom-cart-shipping__toggle-text">Estimar as taxas de envio</span>
+        <svg class="custom-cart-shipping__toggle-icon" width="16" height="16" viewBox="0 0 16 16" fill="none">
+          <path d="M4 6L8 10L12 6" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+        </svg>
+      </button>
+    </div>
+
+    {%- comment -%} Shipping Rates Modal {%- endcomment -%}
+    <div class="custom-cart-shipping-modal" data-shipping-modal>
+      <div class="custom-cart-shipping-modal__overlay" data-shipping-modal-overlay></div>
+      <div class="custom-cart-shipping-modal__content">
+        <div class="custom-cart-shipping-modal__header">
+          <h3 class="custom-cart-shipping-modal__title">Estimar as taxas de envio</h3>
+          <button 
+            type="button" 
+            class="custom-cart-shipping-modal__close"
+            data-shipping-modal-close
+            aria-label="Fechar"
+          >
+            <svg width="24" height="24" viewBox="0 0 24 24" fill="none">
+              <path d="M6 6L18 18M18 6L6 18" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+            </svg>
+          </button>
+        </div>
+        
+        <div class="custom-cart-shipping-modal__body" data-shipping-content>
+          <div class="custom-cart-shipping__form">
+            <div class="custom-cart-shipping__field">
+              <label class="custom-cart-shipping__label" for="ShippingCountry">País/região</label>
+              <select id="ShippingCountry" class="custom-cart-shipping__select" name="shipping_address[country]" data-shipping-country data-default="Brazil">
+                {{ country_option_tags }}
+              </select>
+            </div>
+
+            <div class="custom-cart-shipping__field" id="ShippingProvinceContainer" style="display: none;">
+              <label class="custom-cart-shipping__label" for="ShippingProvince">Província</label>
+              <select id="ShippingProvince" class="custom-cart-shipping__select" name="shipping_address[province]" data-shipping-province data-default=""></select>
+            </div>
+
+            <div class="custom-cart-shipping__field">
+              <label class="custom-cart-shipping__label" for="ShippingZip">Código postal</label>
+              <input 
+                type="text" 
+                class="custom-cart-shipping__input"
+                id="ShippingZip"
+                name="shipping_address[zip]"
+                data-shipping-zip
+                placeholder="00000-000"
+                autocapitalize="characters"
+                aria-label="Código postal"
+              >
+            </div>
+          </div>
+
+          <div class="custom-cart-shipping__buttons">
+            <button 
+              type="button" 
+              class="custom-cart-shipping__calc-btn"
+              data-shipping-calc
+              aria-label="Calcular as taxas de envio"
+            >
+              <span>Calcular as taxas de envio</span>
+            </button>
+          </div>
+
+          <div class="custom-cart-shipping__message" data-shipping-message></div>
+          <div class="custom-cart-shipping__rates" data-shipping-rates></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="custom-cart-drawer__footer{% unless cart.item_count > 0 %} is-hidden{% endunless %}">
+        <div class="custom-cart-drawer__subtotal">
+          <div class="custom-cart-drawer__subtotal-row">
+            <span class="custom-cart-drawer__subtotal-label">SUBTOTAL</span>
+            <span class="custom-cart-drawer__subtotal-value" data-cart-subtotal>{{ cart_subtotal }}</span>
+          </div>
+
+          <p class="custom-cart-drawer__installment-info">
+            parcelado em até <strong>{{ installments }}x sem juros</strong> de <strong>{{ cart_installment }}</strong>
+          </p>
+
+          <div class="custom-cart-drawer__pix-total">
+            <span class="custom-cart-drawer__pix-label">ou à vista no <strong>pix</strong> com <strong>{{ settings.cart_pix_discount | default: 5 }}% OFF</strong></span>
+            <span class="custom-cart-drawer__pix-value" data-cart-total-pix>{{ cart_total_pix }}</span>
+          </div>
+        </div>
+
+        <div class="custom-cart-drawer__guarantee">
+          <svg width="24" height="24" viewBox="0 0 24 24" fill="none">
+            <path d="M12 2L4 6V11C4 16 7 19.5 12 22C17 19.5 20 16 20 11V6L12 2Z" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+            <path d="M9 12L11 14L15 10" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+          </svg>
+          <p class="custom-cart-drawer__guarantee-text">
+            {{ settings.cart_guarantee_text | default: "Garantimos o reembolso ou a troca integral dentro do prazo estipulado em nossa política de devolução." }}
+            {%- if settings.cart_guarantee_link != blank -%}
+              <a href="{{ settings.cart_guarantee_link }}" class="custom-cart-drawer__guarantee-link">Ver mais.</a>
+            {%- endif -%}
+          </p>
+        </div>
+
+        <div class="custom-cart-drawer__actions">
+          <button 
+            type="button" 
+            class="custom-cart-drawer__checkout-btn"
+            data-checkout-btn
+            onclick="window.location.href='/checkout'"
+          >
+            {{ settings.cart_checkout_button | default: "Finalizar Compra" }}
+          </button>
+        </div>
+        
+        <div class="custom-cart-drawer__continue-wrapper">
+          <a 
+            href="/collections/all"
+            class="custom-cart-drawer__continue-btn"
+            data-continue-shopping
+          >
+            Continuar comprando
+          </a>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>

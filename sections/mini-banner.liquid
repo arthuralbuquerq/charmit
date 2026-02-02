@@ -1,0 +1,986 @@
+{{ 'mini-banner.css' | asset_url | stylesheet_tag }}
+
+{%- liquid
+  assign section_id = section.id
+  assign layout = section.settings.layout
+  assign width_desktop = section.settings.width_desktop
+  assign width_desktop_custom = section.settings.width_desktop_custom
+  assign width_mobile = section.settings.width_mobile
+  assign width_mobile_custom = section.settings.width_mobile_custom
+  assign gap_desktop = section.settings.gap_desktop
+  assign gap_mobile = section.settings.gap_mobile
+  assign height_desktop = section.settings.height_desktop
+  assign height_mobile = section.settings.height_mobile
+  assign blocks = section.blocks
+-%}
+
+{% if section.blocks.size > 0 %}
+  <section
+    class="mini-banner mini-banner--{{ section_id }} mini-banner--layout-{{ layout }}{% if section.settings.space_above %} mini-banner--space-top{% endif %}{% if section.settings.space_below %} mini-banner--space-bottom{% endif %}"
+    data-section-id="{{ section_id }}"
+    data-section-type="mini-banner"
+  >
+    {%- style -%}
+      .mini-banner--{{ section_id }} {
+        --mini-banner-height-desktop: {{ height_desktop }}px;
+        --mini-banner-height-mobile: {{ height_mobile }}px;
+        {% if section.settings.bg_color != blank and section.settings.bg_color != 'rgba(0,0,0,0)' %}
+          --mini-banner-section-bg: {{ section.settings.bg_color }};
+        {% endif %}
+      }
+
+      .mini-banner--{{ section_id }} .mini-banner__grid {
+        gap: {{ gap_desktop }}px;
+      }
+
+      @media screen and (max-width: 768px) {
+        .mini-banner--{{ section_id }} .mini-banner__grid {
+          gap: {{ gap_mobile }}px;
+        }
+      }
+
+      /* Width Desktop */
+      @media screen and (min-width: 769px) {
+        {% if width_desktop == 'custom' %}
+          .mini-banner--{{ section_id }} .mini-banner__wrapper {
+            width: {{ width_desktop_custom }}%;
+            margin-left: auto;
+            margin-right: auto;
+          }
+
+          
+        {% endif %}
+      }
+
+      /* Width Mobile */
+      @media screen and (max-width: 768px) {
+        {% if width_mobile == 'custom' %}
+          .mini-banner--{{ section_id }} .mini-banner__wrapper {
+            width: {{ width_mobile_custom }}%;
+            margin-left: auto;
+            margin-right: auto;
+          }
+        {% endif %}
+      }
+
+      {% for block in blocks %}
+        {%- liquid
+          assign overlay_color = block.settings.overlay_color
+          assign overlay_opacity = block.settings.overlay_opacity | times: 1.0 | divided_by: 100.0
+          assign overlay_r = overlay_color | color_extract: 'red'
+          assign overlay_g = overlay_color | color_extract: 'green'
+          assign overlay_b = overlay_color | color_extract: 'blue'
+
+          assign overlay_hover_color = block.settings.overlay_hover_color
+          assign overlay_hover_opacity = block.settings.overlay_hover_opacity | times: 1.0 | divided_by: 100.0
+          assign overlay_hover_r = overlay_hover_color | color_extract: 'red'
+          assign overlay_hover_g = overlay_hover_color | color_extract: 'green'
+          assign overlay_hover_b = overlay_hover_color | color_extract: 'blue'
+        -%}
+        .mini-banner__item--{{ block.id }} {
+          {% if overlay_color != blank and overlay_color != 'rgba(0,0,0,0)' %}
+            --mini-banner-overlay: rgba({{ overlay_r }}, {{ overlay_g }}, {{ overlay_b }}, {{ overlay_opacity }});
+          {% endif %}
+          {% if overlay_hover_color != blank and overlay_hover_color != 'rgba(0,0,0,0)' %}
+            --mini-banner-overlay-hover: rgba({{ overlay_hover_r }}, {{ overlay_hover_g }}, {{ overlay_hover_b }}, {{ overlay_hover_opacity }});
+          {% endif %}
+          {% if block.settings.text_color != blank and block.settings.text_color != 'rgba(0,0,0,0)' %}
+            --mini-banner-text-color: {{ block.settings.text_color }};
+          {% endif %}
+          {% if block.settings.text_hover_color != blank and block.settings.text_hover_color != 'rgba(0,0,0,0)' %}
+            --mini-banner-text-hover-color: {{ block.settings.text_hover_color }};
+          {% endif %}
+          {% if block.settings.badge_bg != blank and block.settings.badge_bg != 'rgba(0,0,0,0)' %}
+            --mini-banner-badge-bg: {{ block.settings.badge_bg }};
+          {% endif %}
+          {% if block.settings.badge_color != blank and block.settings.badge_color != 'rgba(0,0,0,0)' %}
+            --mini-banner-badge-color: {{ block.settings.badge_color }};
+          {% endif %}
+          {% if block.settings.btn_bg != blank and block.settings.btn_bg != 'rgba(0,0,0,0)' %}
+            --mini-banner-btn-bg: {{ block.settings.btn_bg }};
+          {% endif %}
+          {% if block.settings.btn_color != blank and block.settings.btn_color != 'rgba(0,0,0,0)' %}
+            --mini-banner-btn-color: {{ block.settings.btn_color }};
+          {% endif %}
+          {% if block.settings.btn_border != blank and block.settings.btn_border != 'rgba(0,0,0,0)' %}
+            --mini-banner-btn-border: {{ block.settings.btn_border }};
+          {% endif %}
+          --mini-banner-btn-border-radius: {{ block.settings.btn_border_radius }}px;
+          {% if block.settings.btn_hover_bg != blank and block.settings.btn_hover_bg != 'rgba(0,0,0,0)' %}
+            --mini-banner-btn-hover-bg: {{ block.settings.btn_hover_bg }};
+          {% endif %}
+          {% if block.settings.btn_hover_color != blank and block.settings.btn_hover_color != 'rgba(0,0,0,0)' %}
+            --mini-banner-btn-hover-color: {{ block.settings.btn_hover_color }};
+          {% endif %}
+          {% if block.settings.btn_hover_border != blank and block.settings.btn_hover_border != 'rgba(0,0,0,0)' %}
+            --mini-banner-btn-hover-border: {{ block.settings.btn_hover_border }};
+          {% endif %}
+        }
+
+        /* Border Radius Desktop */
+        @media screen and (min-width: 769px) {
+          .mini-banner--{{ section_id }} .mini-banner__item--{{ block.id }} {
+            {% if block.settings.border_radius_desktop_enabled %}
+              border-radius: {{ block.settings.border_radius_desktop }}px;
+            {% else %}
+              border-radius: 0;
+            {% endif %}
+          }
+        }
+
+        /* Border Radius Mobile */
+        @media screen and (max-width: 768px) {
+          .mini-banner--{{ section_id }} .mini-banner__item--{{ block.id }} {
+            {% if block.settings.border_radius_mobile_enabled %}
+              border-radius: {{ block.settings.border_radius_mobile }}px;
+            {% else %}
+              border-radius: 0;
+            {% endif %}
+          }
+        }
+      {% endfor %}
+    {%- endstyle -%}
+
+    <div class="mini-banner__wrapper mini-banner__wrapper--desktop-{{ width_desktop }} mini-banner__wrapper--mobile-{{ width_mobile }}">
+      <div class="mini-banner__grid mini-banner__grid--{{ layout }}">
+        {%- for block in blocks -%}
+          {%- liquid
+            assign image = block.settings.image
+            assign image_mobile = block.settings.image_mobile
+            assign title = block.settings.title
+            assign subtitle = block.settings.subtitle
+            assign badge_text = block.settings.badge_text
+            assign cta_text = block.settings.cta_text
+            assign link = block.settings.link
+            assign text_position = block.settings.text_position
+            assign text_align = block.settings.text_align
+            assign width_ratio = block.settings.width_ratio
+          -%}
+          {% if title != blank or link != blank %}
+            <div
+              class="mini-banner__item mini-banner__item--{{ block.id }}{% if layout == 'duo' and width_ratio != '50' %} mini-banner__item--ratio-{{ width_ratio }}{% endif %}"
+              data-block-id="{{ block.id }}"
+              {{ block.shopify_attributes }}
+            >
+              {%- if link != blank -%}
+                <a href="{{ link }}" class="mini-banner__link" aria-label="{{ title | default: 'Ver mais' }}">
+              {%- endif -%}
+
+              <div class="mini-banner__media">
+                {%- if image != blank -%}
+                  <img
+                    src="{{ image | image_url: width: 1200 }}"
+                    alt="{{ image.alt | escape | default: title }}"
+                    class="mini-banner__image mini-banner__image--desktop"
+                    width="{{ image.width }}"
+                    height="{{ image.height }}"
+                    loading="lazy"
+                  >
+                  {%- if image_mobile != blank -%}
+                    <img
+                      src="{{ image_mobile | image_url: width: 800 }}"
+                      alt="{{ image_mobile.alt | escape | default: title }}"
+                      class="mini-banner__image mini-banner__image--mobile"
+                      width="{{ image_mobile.width }}"
+                      height="{{ image_mobile.height }}"
+                      loading="lazy"
+                    >
+                  {%- endif -%}
+                {%- else -%}
+                  <div class="mini-banner__placeholder">
+                    {{ 'image' | placeholder_svg_tag: 'placeholder-svg' }}
+                  </div>
+                {%- endif -%}
+                <div class="mini-banner__overlay"></div>
+              </div>
+
+              <div class="mini-banner__content mini-banner__content--{{ text_position }} mini-banner__content--align-{{ text_align }}">
+                {%- if badge_text != blank -%}
+                  <span class="mini-banner__badge">{{ badge_text }}</span>
+                {%- endif -%}
+
+                {%- if subtitle != blank -%}
+                  <span class="mini-banner__subtitle">{{ subtitle }}</span>
+                {%- endif -%}
+
+                {%- if title != blank -%}
+                  <h3 class="mini-banner__title">{{ title }}</h3>
+                {%- endif -%}
+
+                {%- if cta_text != blank -%}
+                  <span class="mini-banner__cta">
+                    {{ cta_text }}
+                    <svg
+                      class="mini-banner__cta-icon"
+                      width="16"
+                      height="16"
+                      viewBox="0 0 24 24"
+                      fill="none"
+                      stroke="currentColor"
+                      stroke-width="2"
+                      stroke-linecap="round"
+                      stroke-linejoin="round"
+                    >
+                      <path d="M5 12h14M12 5l7 7-7 7"/>
+                    </svg>
+                  </span>
+                {%- endif -%}
+              </div>
+
+              {%- if link != blank -%}
+                </a>
+              {%- endif -%}
+            </div>
+          {% endif %}
+        {%- endfor -%}
+      </div>
+    </div>
+
+    {%- if blocks.size == 0 -%}
+      <div class="page-width text-center">
+        <div class="rte">
+          <p>{{ 'home_page.onboarding.no_content' | t }}</p>
+        </div>
+      </div>
+    {%- endif -%}
+  </section>
+{% endif %}
+{% schema %}
+{
+  "name": "Mini Banner",
+  "tag": "section",
+  "class": "mini-banner-section",
+  "max_blocks": 4,
+  "settings": [
+    {
+      "type": "header",
+      "content": "Layout"
+    },
+    {
+      "type": "paragraph",
+      "content": "Se não houver bloco, a seção não será exibida."
+    },
+    {
+      "type": "select",
+      "id": "layout",
+      "label": "Tipo de layout",
+      "default": "trio",
+      "options": [
+        {
+          "value": "trio",
+          "label": "Trio (3 banners)"
+        },
+        {
+          "value": "duo",
+          "label": "Dupla (2 banners)"
+        },
+        {
+          "value": "strip",
+          "label": "Faixa (1 banner)"
+        }
+      ],
+      "info": "Trio: 3 banners lado a lado. Dupla: 2 banners lado a lado. Faixa: banner horizontal único."
+    },
+    {
+      "type": "header",
+      "content": "Largura (Desktop)"
+    },
+    {
+      "type": "select",
+      "id": "width_desktop",
+      "label": "Largura no desktop",
+      "default": "page-width",
+      "options": [
+        {
+          "value": "full",
+          "label": "Largura total"
+        },
+        {
+          "value": "page-width",
+          "label": "Page-width"
+        },
+        {
+          "value": "custom",
+          "label": "Personalizada"
+        }
+      ]
+    },
+    {
+      "type": "range",
+      "id": "width_desktop_custom",
+      "label": "Largura personalizada (Desktop)",
+      "min": 50,
+      "max": 100,
+      "step": 5,
+      "default": 80,
+      "unit": "%",
+      "info": "Funciona apenas quando 'Personalizada' está selecionado",
+      "visible_if": "{{ section.settings.width_desktop == 'custom' }}"
+    },
+    {
+      "type": "header",
+      "content": "Largura (Mobile)"
+    },
+    {
+      "type": "select",
+      "id": "width_mobile",
+      "label": "Largura no mobile",
+      "default": "full",
+      "options": [
+        {
+          "value": "full",
+          "label": "Largura total"
+        },
+        {
+          "value": "page-width",
+          "label": "Page-width"
+        },
+        {
+          "value": "custom",
+          "label": "Personalizada"
+        }
+      ]
+    },
+    {
+      "type": "range",
+      "id": "width_mobile_custom",
+      "label": "Largura personalizada (Mobile)",
+      "min": 50,
+      "max": 100,
+      "step": 5,
+      "default": 90,
+      "unit": "%",
+      "info": "Funciona apenas quando 'Personalizada' está selecionado",
+      "visible_if": "{{ section.settings.width_mobile == 'custom' }}"
+    },
+    {
+      "type": "header",
+      "content": "Espaço entre banners"
+    },
+    {
+      "type": "range",
+      "id": "gap_desktop",
+      "label": "Espaço entre banners (Desktop)",
+      "min": 0,
+      "max": 40,
+      "step": 4,
+      "default": 16,
+      "unit": "px"
+    },
+    {
+      "type": "range",
+      "id": "gap_mobile",
+      "label": "Espaço entre banners (Mobile)",
+      "min": 0,
+      "max": 40,
+      "step": 4,
+      "default": 12,
+      "unit": "px"
+    },
+    {
+      "type": "header",
+      "content": "Altura"
+    },
+    {
+      "type": "range",
+      "id": "height_desktop",
+      "label": "Altura (Desktop)",
+      "min": 150,
+      "max": 600,
+      "step": 10,
+      "default": 320,
+      "unit": "px"
+    },
+    {
+      "type": "range",
+      "id": "height_mobile",
+      "label": "Altura (Mobile)",
+      "min": 120,
+      "max": 400,
+      "step": 10,
+      "default": 200,
+      "unit": "px"
+    },
+    {
+      "type": "header",
+      "content": "Espaçamento"
+    },
+    {
+      "type": "checkbox",
+      "id": "space_above",
+      "label": "Espaço acima da seção",
+      "default": true
+    },
+    {
+      "type": "checkbox",
+      "id": "space_below",
+      "label": "Espaço abaixo da seção",
+      "default": true
+    },
+    {
+      "type": "header",
+      "content": "Cores da seção"
+    },
+    {
+      "type": "color",
+      "id": "bg_color",
+      "label": "Cor de fundo da seção"
+    }
+  ],
+  "blocks": [
+    {
+      "type": "banner",
+      "name": "Banner",
+      "settings": [
+        {
+          "type": "paragraph",
+          "content": "Para ser exibido, o banner deve ter ao menos o título ou link."
+        },
+        {
+          "type": "header",
+          "content": "Imagem"
+        },
+        {
+          "type": "image_picker",
+          "id": "image",
+          "label": "Imagem (Desktop)"
+        },
+        {
+          "type": "image_picker",
+          "id": "image_mobile",
+          "label": "Imagem (Mobile)",
+          "info": "Opcional. Se não definida, usa a imagem desktop."
+        },
+        {
+          "type": "header",
+          "content": "Conteúdo"
+        },
+        {
+          "type": "text",
+          "id": "badge_text",
+          "label": "Badge/Etiqueta",
+          "info": "Ex: 'Novidade', '30% OFF', 'Frete Grátis'"
+        },
+        {
+          "type": "text",
+          "id": "subtitle",
+          "label": "Subtítulo",
+          "info": "Texto menor acima do título"
+        },
+        {
+          "type": "text",
+          "id": "title",
+          "label": "Título",
+          "default": "Título do banner"
+        },
+        {
+          "type": "text",
+          "id": "cta_text",
+          "label": "Texto do botão (CTA)",
+          "default": "Ver mais"
+        },
+        {
+          "type": "url",
+          "id": "link",
+          "label": "Link do banner"
+        },
+        {
+          "type": "header",
+          "content": "Posição do texto"
+        },
+        {
+          "type": "select",
+          "id": "text_position",
+          "label": "Posição vertical",
+          "default": "center",
+          "options": [
+            {
+              "value": "top",
+              "label": "Topo"
+            },
+            {
+              "value": "center",
+              "label": "Centro"
+            },
+            {
+              "value": "bottom",
+              "label": "Base"
+            }
+          ]
+        },
+        {
+          "type": "select",
+          "id": "text_align",
+          "label": "Alinhamento horizontal",
+          "default": "center",
+          "options": [
+            {
+              "value": "left",
+              "label": "Esquerda"
+            },
+            {
+              "value": "center",
+              "label": "Centro"
+            },
+            {
+              "value": "right",
+              "label": "Direita"
+            }
+          ]
+        },
+        {
+          "type": "header",
+          "content": "Proporção (apenas Dupla)"
+        },
+        {
+          "type": "select",
+          "id": "width_ratio",
+          "label": "Largura proporcional",
+          "default": "50",
+          "options": [
+            {
+              "value": "40",
+              "label": "40%"
+            },
+            {
+              "value": "50",
+              "label": "50%"
+            },
+            {
+              "value": "60",
+              "label": "60%"
+            }
+          ],
+          "info": "Funciona apenas no layout Dupla"
+        },
+        {
+          "type": "header",
+          "content": "Bordas arredondadas (Desktop)"
+        },
+        {
+          "type": "checkbox",
+          "id": "border_radius_desktop_enabled",
+          "label": "Habilitar bordas arredondadas (Desktop)",
+          "default": true
+        },
+        {
+          "type": "range",
+          "id": "border_radius_desktop",
+          "label": "Raio das bordas (Desktop)",
+          "min": 0,
+          "max": 40,
+          "step": 2,
+          "default": 8,
+          "unit": "px"
+        },
+        {
+          "type": "header",
+          "content": "Bordas arredondadas (Mobile)"
+        },
+        {
+          "type": "checkbox",
+          "id": "border_radius_mobile_enabled",
+          "label": "Habilitar bordas arredondadas (Mobile)",
+          "default": true
+        },
+        {
+          "type": "range",
+          "id": "border_radius_mobile",
+          "label": "Raio das bordas (Mobile)",
+          "min": 0,
+          "max": 40,
+          "step": 2,
+          "default": 8,
+          "unit": "px"
+        },
+        {
+          "type": "header",
+          "content": "Sobreposição"
+        },
+        {
+          "type": "color",
+          "id": "overlay_color",
+          "label": "Cor da sobreposição",
+          "default": "#000000"
+        },
+        {
+          "type": "range",
+          "id": "overlay_opacity",
+          "label": "Opacidade da sobreposição",
+          "min": 0,
+          "max": 100,
+          "step": 5,
+          "default": 30,
+          "unit": "%"
+        },
+        {
+          "type": "header",
+          "content": "Sobreposição - Hover"
+        },
+        {
+          "type": "color",
+          "id": "overlay_hover_color",
+          "label": "Cor da sobreposição (Hover)",
+          "default": "#000000"
+        },
+        {
+          "type": "range",
+          "id": "overlay_hover_opacity",
+          "label": "Opacidade da sobreposição (Hover)",
+          "min": 0,
+          "max": 100,
+          "step": 5,
+          "default": 45,
+          "unit": "%"
+        },
+        {
+          "type": "header",
+          "content": "Texto"
+        },
+        {
+          "type": "color",
+          "id": "text_color",
+          "label": "Cor do texto",
+          "default": "#ffffff"
+        },
+        {
+          "type": "color",
+          "id": "text_hover_color",
+          "label": "Cor do texto (Hover)",
+          "default": "#ffffff"
+        },
+        {
+          "type": "color",
+          "id": "badge_bg",
+          "label": "Cor de fundo do badge",
+          "default": "#ff4e4e"
+        },
+        {
+          "type": "color",
+          "id": "badge_color",
+          "label": "Cor do texto do badge",
+          "default": "#ffffff"
+        },
+        {
+          "type": "header",
+          "content": "Botão (CTA)"
+        },
+        {
+          "type": "range",
+          "id": "btn_border_radius",
+          "label": "Bordas arredondadas do botão",
+          "min": 0,
+          "max": 30,
+          "step": 2,
+          "default": 4,
+          "unit": "px"
+        },
+        {
+          "type": "color",
+          "id": "btn_bg",
+          "label": "Cor de fundo do botão"
+        },
+        {
+          "type": "color",
+          "id": "btn_color",
+          "label": "Cor do texto do botão"
+        },
+        {
+          "type": "color",
+          "id": "btn_border",
+          "label": "Cor da borda do botão",
+          "default": "#ffffff"
+        },
+        {
+          "type": "header",
+          "content": "Botão - Hover"
+        },
+        {
+          "type": "color",
+          "id": "btn_hover_bg",
+          "label": "Cor de fundo (Hover)",
+          "default": "#ffffff"
+        },
+        {
+          "type": "color",
+          "id": "btn_hover_color",
+          "label": "Cor do texto (Hover)",
+          "default": "#1c1d1d"
+        },
+        {
+          "type": "color",
+          "id": "btn_hover_border",
+          "label": "Cor da borda (Hover)",
+          "default": "#ffffff"
+        }
+      ]
+    }
+  ],
+  "presets": [
+    {
+      "name": "Mini Banner - Trio",
+      "blocks": {
+        "banner_P4C8DJ": {
+          "type": "banner",
+          "settings": {
+            "image": "shopify://shop_images/BANNER_04.png",
+            "image_mobile": "shopify://shop_images/BANNER_04.png",
+            "badge_text": "Novidade",
+            "subtitle": "Charm It!",
+            "title": "Pulseiras",
+            "cta_text": "Explorar",
+            "link": "shopify://collections/acessorios-charm",
+            "text_position": "center",
+            "text_align": "center",
+            "width_ratio": "50",
+            "border_radius_desktop_enabled": true,
+            "border_radius_desktop": 8,
+            "border_radius_mobile_enabled": false,
+            "border_radius_mobile": 8,
+            "overlay_color": "#4bc0ed",
+            "overlay_opacity": 70,
+            "overlay_hover_color": "#000000",
+            "overlay_hover_opacity": 45,
+            "text_color": "#ffffff",
+            "text_hover_color": "#ffffff",
+            "badge_bg": "#ff4e4e",
+            "badge_color": "#ffffff",
+            "btn_border_radius": 4,
+            "btn_bg": "",
+            "btn_color": "",
+            "btn_border": "#ffffff",
+            "btn_hover_bg": "#ffffff",
+            "btn_hover_color": "#1c1d1d",
+            "btn_hover_border": "#ffffff"
+          }
+        },
+        "banner_ntXtLe": {
+          "type": "banner",
+          "settings": {
+            "image": "shopify://shop_images/BANNER_03.png",
+            "image_mobile": "shopify://shop_images/BANNER_03.png",
+            "badge_text": "",
+            "subtitle": "Charm It!",
+            "title": "Colares",
+            "cta_text": "Explorar",
+            "link": "shopify://collections/colar",
+            "text_position": "center",
+            "text_align": "center",
+            "width_ratio": "50",
+            "border_radius_desktop_enabled": true,
+            "border_radius_desktop": 8,
+            "border_radius_mobile_enabled": false,
+            "border_radius_mobile": 8,
+            "overlay_color": "#f7ff8f",
+            "overlay_opacity": 40,
+            "overlay_hover_color": "#000000",
+            "overlay_hover_opacity": 45,
+            "text_color": "#ffffff",
+            "text_hover_color": "#ffffff",
+            "badge_bg": "#ff4e4e",
+            "badge_color": "#ffffff",
+            "btn_border_radius": 4,
+            "btn_bg": "",
+            "btn_color": "",
+            "btn_border": "#ffffff",
+            "btn_hover_bg": "#ffffff",
+            "btn_hover_color": "#1c1d1d",
+            "btn_hover_border": "#ffffff"
+          }
+        },
+        "banner_dM4tne": {
+          "type": "banner",
+          "settings": {
+            "image": "shopify://shop_images/63359c56a40b930ede5bacb417beaa05.png",
+            "image_mobile": "shopify://shop_images/63359c56a40b930ede5bacb417beaa05.png",
+            "badge_text": "promoção",
+            "subtitle": "Charm It!",
+            "title": "Mar",
+            "cta_text": "Explorar",
+            "link": "shopify://collections/mar",
+            "text_position": "center",
+            "text_align": "center",
+            "width_ratio": "50",
+            "border_radius_desktop_enabled": true,
+            "border_radius_desktop": 8,
+            "border_radius_mobile_enabled": false,
+            "border_radius_mobile": 8,
+            "overlay_color": "#ff6f2d",
+            "overlay_opacity": 30,
+            "overlay_hover_color": "#000000",
+            "overlay_hover_opacity": 45,
+            "text_color": "#ffffff",
+            "text_hover_color": "#ffffff",
+            "badge_bg": "#4bc0ed",
+            "badge_color": "#ffffff",
+            "btn_border_radius": 4,
+            "btn_bg": "",
+            "btn_color": "",
+            "btn_border": "#ffffff",
+            "btn_hover_bg": "#ffffff",
+            "btn_hover_color": "#1c1d1d",
+            "btn_hover_border": "#ffffff"
+          }
+        }
+      },
+      "block_order": ["banner_P4C8DJ", "banner_ntXtLe", "banner_dM4tne"],
+      "settings": {
+        "layout": "trio",
+        "width_desktop": "custom",
+        "width_desktop_custom": 90,
+        "width_mobile": "full",
+        "width_mobile_custom": 90,
+        "gap_desktop": 16,
+        "gap_mobile": 0,
+        "height_desktop": 320,
+        "height_mobile": 200,
+        "space_above": true,
+        "space_below": true,
+        "bg_color": "#ffffff"
+      }
+    },
+    {
+      "name": "Mini Banner - Dupla",
+      "blocks": {
+        "banner_iGFHa4": {
+          "type": "banner",
+          "settings": {
+            "image": "shopify://shop_images/BANNER_01.png",
+            "image_mobile": "shopify://shop_images/BANNER_01.png",
+            "badge_text": "Novidade",
+            "subtitle": "",
+            "title": "Promoção 1",
+            "cta_text": "Ver ofertas",
+            "link": "",
+            "text_position": "center",
+            "text_align": "center",
+            "width_ratio": "60",
+            "border_radius_desktop_enabled": true,
+            "border_radius_desktop": 8,
+            "border_radius_mobile_enabled": true,
+            "border_radius_mobile": 8,
+            "overlay_color": "#000000",
+            "overlay_opacity": 0,
+            "overlay_hover_color": "#f2ff4e",
+            "overlay_hover_opacity": 45,
+            "text_color": "#ffffff",
+            "text_hover_color": "#ffffff",
+            "badge_bg": "#ff4e4e",
+            "badge_color": "#ffffff",
+            "btn_border_radius": 4,
+            "btn_bg": "",
+            "btn_color": "",
+            "btn_border": "#ffffff",
+            "btn_hover_bg": "#ffffff",
+            "btn_hover_color": "#1c1d1d",
+            "btn_hover_border": "#ffffff"
+          }
+        },
+        "banner_fGAyfH": {
+          "type": "banner",
+          "settings": {
+            "image": "shopify://shop_images/Prancheta_1_a31ad569-0729-4279-88e9-b5db2daa9a68.jpg",
+            "image_mobile": "shopify://shop_images/Prancheta_1_a31ad569-0729-4279-88e9-b5db2daa9a68.jpg",
+            "badge_text": "Destaque",
+            "subtitle": "",
+            "title": "Animal Lovers",
+            "cta_text": "Conferir",
+            "link": "shopify://collections/animal-lovers",
+            "text_position": "center",
+            "text_align": "center",
+            "width_ratio": "40",
+            "border_radius_desktop_enabled": true,
+            "border_radius_desktop": 8,
+            "border_radius_mobile_enabled": true,
+            "border_radius_mobile": 8,
+            "overlay_color": "#000000",
+            "overlay_opacity": 0,
+            "overlay_hover_color": "#ff2dfc",
+            "overlay_hover_opacity": 45,
+            "text_color": "#ffffff",
+            "text_hover_color": "#ffffff",
+            "badge_bg": "#f2ff4e",
+            "badge_color": "#000000",
+            "btn_border_radius": 4,
+            "btn_bg": "",
+            "btn_color": "",
+            "btn_border": "#ffffff",
+            "btn_hover_bg": "#ffffff",
+            "btn_hover_color": "#1c1d1d",
+            "btn_hover_border": "#ffffff"
+          }
+        }
+      },
+      "block_order": ["banner_iGFHa4", "banner_fGAyfH"],
+      "settings": {
+        "layout": "duo",
+        "width_desktop": "custom",
+        "width_desktop_custom": 80,
+        "width_mobile": "page-width",
+        "width_mobile_custom": 90,
+        "gap_desktop": 16,
+        "gap_mobile": 12,
+        "height_desktop": 320,
+        "height_mobile": 200,
+        "space_above": true,
+        "space_below": true,
+        "bg_color": ""
+      }
+    },
+    {
+      "name": "Mini Banner - Faixa",
+      "blocks": {
+        "banner_FR7UUB": {
+          "type": "banner",
+          "settings": {
+            "image": "shopify://shop_images/BANNER_04.png",
+            "image_mobile": "shopify://shop_images/BANNER_04.png",
+            "badge_text": "Novidade",
+            "subtitle": "Charm It!",
+            "title": "Pulseiras",
+            "cta_text": "Explorar",
+            "link": "shopify://collections/acessorios-charm",
+            "text_position": "bottom",
+            "text_align": "center",
+            "width_ratio": "50",
+            "border_radius_desktop_enabled": true,
+            "border_radius_desktop": 8,
+            "border_radius_mobile_enabled": false,
+            "border_radius_mobile": 8,
+            "overlay_color": "#4bc0ed",
+            "overlay_opacity": 70,
+            "overlay_hover_color": "#000000",
+            "overlay_hover_opacity": 45,
+            "text_color": "#ffffff",
+            "text_hover_color": "#ffffff",
+            "badge_bg": "#ff4e4e",
+            "badge_color": "#ffffff",
+            "btn_border_radius": 4,
+            "btn_bg": "",
+            "btn_color": "",
+            "btn_border": "#ffffff",
+            "btn_hover_bg": "#ffffff",
+            "btn_hover_color": "#1c1d1d",
+            "btn_hover_border": "#ffffff"
+          }
+        }
+      },
+      "block_order": ["banner_FR7UUB"],
+      "settings": {
+        "layout": "strip",
+        "width_desktop": "custom",
+        "width_desktop_custom": 90,
+        "width_mobile": "full",
+        "width_mobile_custom": 90,
+        "gap_desktop": 16,
+        "gap_mobile": 0,
+        "height_desktop": 320,
+        "height_mobile": 200,
+        "space_above": true,
+        "space_below": true,
+        "bg_color": "#ffffff"
+      }
+    }
+  ]
+}
+{% endschema %}

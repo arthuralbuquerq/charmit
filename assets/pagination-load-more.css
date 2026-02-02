@@ -1,0 +1,199 @@
+/**
+ * Pagination Load More Styles
+ * Integrado com o branding do Charmit
+ */
+
+.pagination-load-more {
+  margin: 60px auto;
+  text-align: center;
+  max-width: 600px;
+  padding: 0 20px;
+}
+
+.pagination-load-more__info {
+  margin-bottom: 30px;
+}
+
+.pagination-load-more__count {
+  font-size: 16px;
+  color: var(--colorTextBody);
+  margin: 0;
+  font-weight: 400;
+}
+
+.pagination-load-more__current,
+.pagination-load-more__total {
+  font-weight: 600;
+  color: var(--colorTextBody);
+}
+
+.pagination-load-more__actions {
+  margin: 20px 0;
+}
+
+.pagination-load-more__btn {
+  position: relative;
+  padding: 16px 40px;
+  font-size: 15px;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  border: none;
+  border-radius: var(--buttonRadius, 0);
+  background: var(--colorBtnPrimary, #000);
+  color: var(--colorBtnPrimaryText, #fff);
+  cursor: pointer;
+  transition: all 0.3s ease;
+  min-width: 280px;
+  overflow: hidden;
+}
+
+.pagination-load-more__btn:hover {
+  background: var(--colorBtnPrimaryLight);
+  transform: translateY(-2px);
+  box-shadow: 0 4px 15px rgba(0, 0, 0, 0.15);
+}
+
+.pagination-load-more__btn:active {
+  transform: translateY(0);
+}
+
+.pagination-load-more__btn.is-loading {
+  cursor: not-allowed;
+  background: var(--colorBtnPrimary, #000) !important;
+  color: var(--colorBtnPrimaryText, #fff) !important;
+}
+
+.pagination-load-more__btn:disabled {
+  background: var(--colorBtnPrimary, #000) !important;
+  color: var(--colorBtnPrimaryText, #fff) !important;
+  opacity: 1 !important;
+}
+
+.pagination-load-more__btn-loader {
+  display: inline-block;
+  font-weight: 600;
+  color: var(--colorBtnPrimaryText, #fff) !important;
+}
+
+.pagination-load-more__end {
+  padding: 25px 20px;
+  background: var(--colorBody, #fff);
+  border: 2px solid var(--colorBorder, #000);
+  border-radius: var(--roundness, 0);
+  margin: 20px 0;
+}
+
+.pagination-load-more__end p {
+  margin: 0;
+  font-size: 15px;
+  font-weight: 600;
+  color: var(--colorTextBody);
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+}
+
+/* Back to Top Button */
+.back-to-top {
+  position: fixed;
+  bottom: 30px;
+  right: 30px;
+  width: 56px;
+  height: 56px;
+  border-radius: 50%;
+  background: var(--colorBtnPrimary, #000);
+  border: none;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  box-shadow: 0 4px 15px rgba(0, 0, 0, 0.2);
+  transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+  z-index: 999;
+  opacity: 0;
+  transform: translateY(20px) scale(0.8);
+}
+
+.back-to-top.visible {
+  opacity: 1;
+  transform: translateY(0) scale(1);
+}
+
+.back-to-top:active {
+  transform: translateY(-2px) scale(1);
+}
+
+.back-to-top .icon {
+  width: 24px;
+  height: 24px;
+  color: var(--colorBtnPrimaryText, #fff);
+  display: block;
+  flex-shrink: 0;
+  stroke: var(--colorBtnPrimaryText, #fff);
+  transition: transform 0.3s ease;
+  transform: translateY(0) scale(1);
+}
+
+.back-to-top:hover .icon {
+  transform: translateY(-3px) scale(1.15);
+}
+
+.back-to-top__text {
+  display: none;
+}
+
+
+/* Mobile Responsiveness */
+@media screen and (max-width: 768px) {
+  .pagination-load-more {
+    margin: 40px auto;
+  }
+
+  .pagination-load-more__btn {
+    width: 100%;
+    min-width: unset;
+    padding: 14px 28px;
+    font-size: 14px;
+  }
+
+  .back-to-top {
+    width: 50px;
+    height: 50px;
+    bottom: 20px;
+    right: 20px;
+  }
+
+  .back-to-top .icon {
+    width: 20px;
+    height: 20px;
+  }
+
+  .back-to-top__text {
+    display: none;
+  }
+
+  .pagination-load-more__end {
+    padding: 20px 15px;
+  }
+
+  .pagination-load-more__end p {
+    font-size: 13px;
+  }
+}
+
+/* Smooth fade-in animation for new products */
+@keyframes fadeInUp {
+  from {
+    opacity: 0;
+    transform: translateY(20px);
+  }
+
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.new-grid.product-grid.collection-grid>* {
+  animation: fadeInUp 0.4s ease-out;
+}

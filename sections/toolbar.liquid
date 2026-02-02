@@ -1,0 +1,515 @@
+{%- liquid
+  assign show_selectors = false
+  assign currency_selector = false
+  assign locale_selector = false
+
+  if section.settings.show_currency_selector and shop.enabled_currencies.size > 1
+    assign currency_selector = true
+  endif
+
+  if section.settings.show_locale_selector and shop.enabled_locales.size > 1
+    assign locale_selector = true
+  endif
+
+  if currency_selector or locale_selector
+    assign show_selectors = true
+  endif
+-%}
+
+<style>
+  /* Clean up legacy toolbar styles if needed */
+  .toolbar__content {
+    padding: 0;
+    min-height: 44px; /* Ensure touch target size */
+    display: flex;
+    align-items: center;
+    width: 100%;
+  }
+
+  /* Benefits Marquee Styles in Toolbar */
+  .benefits-marquee-toolbar {
+    overflow: hidden;
+    display: flex;
+    background-color: {{ section.settings.marquee_bg | default: '#e4e8ef' }};
+    position: relative;
+    z-index: 99;
+    flex-grow: 1;
+    width: 100%;
+  }
+
+  .benefits-marquee__container {
+    display: flex;
+    overflow: hidden;
+    width: 100%;
+  }
+
+  .benefits-marquee__track {
+    display: flex;
+    white-space: nowrap;
+    gap: {{ section.settings.marquee_gap | default: 40 }}px;
+    animation: scroll {{ section.settings.marquee_speed | default: 20 }}s linear infinite;
+    /* Ensure track is wide enough */
+    width: max-content; 
+    padding-left: {{ section.settings.marquee_gap | default: 40 }}px; /* Initial offset */
+  }
+
+  .benefits-marquee-toolbar:hover .benefits-marquee__track {
+    animation-play-state: paused;
+  }
+
+  .benefits-marquee__content {
+    display: flex;
+    align-items: center;
+    flex-shrink: 0;
+    padding: 12px;
+  }
+
+  .benefits-marquee__content a {
+    display: flex;
+    align-items: center;
+    text-decoration: none;
+    gap: 0.8rem;
+    color: {{ section.settings.marquee_text_color | default: '#00388a' }};
+  }
+
+  .benefits-marquee__content img {
+    width: {{ section.settings.marquee_icon_size | default: 24 }}px;
+    height: {{ section.settings.marquee_icon_size | default: 24 }}px;
+    object-fit: contain;
+    display: block;
+  }
+
+  .benefits-marquee__content span {
+    font-weight: 600;
+    font-size: {{ section.settings.marquee_text_size | default: 14 }}px;
+    color: {{ section.settings.marquee_text_color | default: '#00388a' }};
+    letter-spacing: 0.02em;
+  }
+
+  @keyframes scroll {
+    0% { transform: translateX(0); }
+    100% { transform: translateX(-50%); }
+  }
+
+  /* Toolbar specific adjustments */
+  .toolbar__item {
+    display: flex;
+    align-items: center;
+    z-index: 100; /* Keep controls above if overlap */
+    background: {{ section.settings.marquee_bg | default: '#e4e8ef' }}; /* Match background */
+    padding: 0 10px;
+  }
+
+  /* Timer Styles */
+  .toolbar__item.toolbar-timer {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding-block: 11px;
+    background-color: {{ section.settings.timer_bg_color | default: '#00388a' }};
+    margin-left: auto;
+    font-weight: 600;
+    min-width: 120px;
+    border: 1px solid {{ section.settings.timer_border_color | default: section.settings.timer_bg_color | default: '#00388a' }};
+  }
+  
+  .toolbar__item.toolbar-timer[style*="display: none"] {
+    display: none !important;
+  }
+
+  .toolbar-timer__content {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    color: {{ section.settings.timer_text_color | default: '#ffffff' }};
+    font-size: 14px;
+    white-space: nowrap;
+  }
+
+  .toolbar-timer__time {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+  }
+
+  .toolbar-timer__separator {
+    margin: 0 2px;
+  }
+
+  @media screen and (max-width: 749px) {
+    .toolbar-timer {
+      padding: 5px 12px;
+      font-size: 12px;
+    }
+  }
+</style>
+
+<div data-section-id="{{ section.id }}" data-section-type="toolbar">
+  <div class="toolbar">
+    <div class="">
+      <div class="toolbar__content">
+        <!-- New Marquee Implementation -->
+        {%- assign benefit_blocks = section.blocks | where: 'type', 'benefit' -%}
+        {%- if benefit_blocks.size > 0 -%}
+          <div class="benefits-marquee-toolbar" role="marquee">
+            <div class="benefits-marquee__container">
+              <div class="benefits-marquee__track">
+                {%- for i in (1..6) -%} {% comment %} Increase dupe count to ensure full width fill {% endcomment %}
+                  {%- for block in benefit_blocks -%}
+                    <div class="benefits-marquee__content" {{ block.shopify_attributes }}>
+                      <a href="{{ block.settings.link | default: '#' }}">
+                        {%- if block.settings.image != blank -%}
+                          {{ block.settings.image | image_url: width: 60 | image_tag: loading: 'lazy', alt: block.settings.text }}
+                        {%- endif -%}
+                        {%- if block.settings.text != blank -%}
+                          <span>{{ block.settings.text }}</span>
+                        {%- endif -%}
+                      </a>
+                    </div>
+                  {%- endfor -%}
+                {%- endfor -%}
+              </div>
+            </div>
+          </div>
+        {%- endif -%}
+
+
+        {%- if section.settings.toolbar_social -%}
+          <div class="toolbar__item small--hide">
+            {% render 'social-icons', additional_classes: 'inline-list toolbar__social' %}
+          </div>
+        {%- endif -%}
+
+        {%- if show_selectors -%}
+          <div class="toolbar__item small--hide">
+            {%- render 'multi-selectors',
+              locale_selector: locale_selector,
+              currency_selector: currency_selector,
+              location: 'toolbar',
+              show_currency_flags: section.settings.show_currency_flags
+            -%}
+          </div>
+        {%- endif -%}
+
+        {%- if section.settings.show_timer -%}
+          <div class="toolbar__item toolbar-timer" id="toolbar-timer-{{ section.id }}">
+            <div class="toolbar-timer__content">
+              <span class="toolbar-timer__time">
+                <span id="timer-hours-{{ section.id }}">00</span>
+                <span class="toolbar-timer__separator">:</span>
+                <span id="timer-minutes-{{ section.id }}">00</span>
+                <span class="toolbar-timer__separator">:</span>
+                <span id="timer-seconds-{{ section.id }}">00</span>
+              </span>
+            </div>
+          </div>
+        {%- endif -%}
+      </div>
+
+    </div>
+  </div>
+</div>
+
+{%- if section.settings.show_timer -%}
+<script>
+  (function() {
+    const timerId = 'toolbar-timer-{{ section.id }}';
+    const timerContainer = document.getElementById(timerId);
+    const hoursEl = document.getElementById('timer-hours-{{ section.id }}');
+    const minutesEl = document.getElementById('timer-minutes-{{ section.id }}');
+    const secondsEl = document.getElementById('timer-seconds-{{ section.id }}');
+    
+    if (!hoursEl || !minutesEl || !secondsEl || !timerContainer) return;
+
+    // Get timer end datetime or duration from settings
+    const endDateTime = '{{ section.settings.timer_end_datetime }}';
+    const duration = {{ section.settings.timer_duration | default: 3600 }};
+    
+    // Function to parse DD-MM-YYYYTHH:MM:SS format and convert from UTC-3 to UTC
+    function parseDateTimeUTC3(dateTimeString) {
+      // Format: DD-MM-YYYYTHH:MM:SS
+      const regex = /^(\d{2})-(\d{2})-(\d{4})T(\d{2}):(\d{2}):(\d{2})$/;
+      const match = dateTimeString.match(regex);
+      
+      if (!match) {
+        return null;
+      }
+      
+      const day = parseInt(match[1], 10);
+      const month = parseInt(match[2], 10) - 1; // JavaScript months are 0-indexed
+      const year = parseInt(match[3], 10);
+      const hours = parseInt(match[4], 10);
+      const minutes = parseInt(match[5], 10);
+      const seconds = parseInt(match[6], 10);
+      
+      // Create date object assuming the input is in UTC-3
+      // UTC-3 is 3 hours behind UTC, so we need to add 3 hours to convert to UTC
+      // We create a UTC date and then add 3 hours
+      const dateUTC = new Date(Date.UTC(year, month, day, hours, minutes, seconds));
+      // Convert from UTC-3 to UTC: add 3 hours (UTC-3 + 3 hours = UTC)
+      const dateUTCTime = dateUTC.getTime() + (3 * 60 * 60 * 1000);
+      
+      return dateUTCTime;
+    }
+    
+    // Calculate end time
+    let endTime;
+    if (endDateTime && endDateTime.trim() !== '') {
+      // Use specified end datetime
+      endTime = parseDateTimeUTC3(endDateTime.trim());
+      if (!endTime || isNaN(endTime)) {
+        console.error('Invalid timer end datetime format. Use format: DD-MM-YYYYTHH:MM:SS (e.g., 25-01-2026T23:59:59)');
+        if (timerContainer) {
+          timerContainer.style.display = 'none';
+        }
+        return;
+      }
+      // If the datetime is in the past, hide timer immediately
+      if (endTime < Date.now()) {
+        if (timerContainer) {
+          timerContainer.style.display = 'none';
+        }
+        return;
+      }
+    } else {
+      // Use duration from now
+      endTime = Date.now() + (duration * 1000);
+    }
+
+    function updateTimer() {
+      const now = Date.now();
+      const remaining = Math.max(0, Math.floor((endTime - now) / 1000));
+
+      // Hide timer if expired
+      if (remaining <= 0) {
+        if (timerContainer) {
+          timerContainer.style.display = 'none';
+        }
+        return;
+      }
+
+      // Show timer if it was hidden
+      if (timerContainer) {
+        timerContainer.style.display = '';
+      }
+
+      const hours = Math.floor(remaining / 3600);
+      const minutes = Math.floor((remaining % 3600) / 60);
+      const seconds = remaining % 60;
+
+      hoursEl.textContent = String(hours).padStart(2, '0');
+      minutesEl.textContent = String(minutes).padStart(2, '0');
+      secondsEl.textContent = String(seconds).padStart(2, '0');
+    }
+
+    // Update immediately
+    updateTimer();
+    
+    // Update every second
+    setInterval(updateTimer, 1000);
+  })();
+</script>
+{%- endif -%}
+
+{% schema %}
+{
+  "name": "t:sections.toolbar.name",
+  "class": "toolbar-section",
+  "settings": [
+    {
+      "type": "header",
+      "content": "Benefits Marquee"
+    },
+    {
+      "type": "color",
+      "id": "marquee_bg",
+      "label": "Marquee Background",
+      "default": "#e4e8ef"
+    },
+    {
+      "type": "color",
+      "id": "marquee_text_color",
+      "label": "Marquee Text Color",
+      "default": "#00388a"
+    },
+    {
+      "type": "range",
+      "id": "marquee_speed",
+      "label": "Scroll Speed (s)",
+      "min": 5,
+      "max": 60,
+      "step": 1,
+      "default": 20
+    },
+    {
+      "type": "range",
+      "id": "marquee_gap",
+      "label": "Gap (px)",
+      "min": 10,
+      "max": 100,
+      "step": 5,
+      "default": 40
+    },
+    {
+      "type": "range",
+      "id": "marquee_icon_size",
+      "label": "Icon Size (px)",
+      "min": 10,
+      "max": 60,
+      "step": 2,
+      "default": 30
+    },
+    {
+      "type": "range",
+      "id": "marquee_text_size",
+      "label": "Text Size (px)",
+      "min": 10,
+      "max": 30,
+      "step": 1,
+      "default": 14
+    },
+    {
+      "type": "checkbox",
+      "id": "announcement_center",
+      "label": "t:sections.toolbar.settings.announcement_center.label"
+    },
+    {
+      "type": "checkbox",
+      "id": "toolbar_social",
+      "label": "t:sections.toolbar.settings.toolbar_social.label"
+    },
+    {
+      "type": "header",
+      "content": "t:sections.toolbar.settings.header_language_selector",
+      "info": "t:sections.toolbar.settings.header_language_selector"
+    },
+    {
+      "type": "checkbox",
+      "id": "show_locale_selector",
+      "label": "t:sections.toolbar.settings.show_locale_selector.label",
+      "default": true
+    },
+    {
+      "type": "header",
+      "content": "t:sections.toolbar.settings.header_currency_selector",
+      "info": "t:sections.toolbar.settings.header_currency_selector"
+    },
+    {
+      "type": "checkbox",
+      "id": "show_currency_selector",
+      "label": "t:sections.toolbar.settings.show_currency_selector.label",
+      "default": true
+    },
+    {
+      "type": "checkbox",
+      "id": "show_currency_flags",
+      "label": "t:sections.toolbar.settings.show_currency_flags.label",
+      "default": true
+    },
+    {
+      "type": "header",
+      "content": "Timer Settings"
+    },
+    {
+      "type": "checkbox",
+      "id": "show_timer",
+      "label": "Show Timer",
+      "default": false
+    },
+    {
+      "type": "text",
+      "id": "timer_end_datetime",
+      "label": "Timer End Date/Time",
+      "default": "25-01-2026T23:59:59",
+      "info": "Set the exact date and time when the timer should end. Format: DD-MM-YYYYTHH:MM:SS (e.g., 25-01-2026T23:59:59). Leave empty to use duration instead. Timezone: UTC-3.",
+      "visible_if": "{{ section.settings.show_timer == true }}"
+    },
+    {
+      "type": "number",
+      "id": "timer_duration",
+      "label": "Timer Duration (seconds) - Used if End Date/Time is empty",
+      "info": "Duration in seconds (e.g., 3600 = 1 hour). Only used if End Date/Time is not set.",
+      "visible_if": "{{ section.settings.show_timer == true }}"
+    },
+    {
+      "type": "color",
+      "id": "timer_bg_color",
+      "label": "Timer Background Color",
+      "default": "#C17AC0",
+      "visible_if": "{{ section.settings.show_timer == true }}"
+    },
+    {
+      "type": "color",
+      "id": "timer_text_color",
+      "label": "Timer Text Color",
+      "default": "#ffffff",
+      "visible_if": "{{ section.settings.show_timer == true }}"
+    },
+    {
+      "type": "color",
+      "id": "timer_border_color",
+      "label": "Timer Border Color",
+      "default": "#C17AC0",
+      "visible_if": "{{ section.settings.show_timer == true }}"
+    }
+  ],
+  "blocks": [
+    {
+      "type": "benefit",
+      "name": "Benefit Item",
+      "settings": [
+        {
+          "type": "image_picker",
+          "id": "image",
+          "label": "Icon"
+        },
+        {
+          "type": "text",
+          "id": "text",
+          "label": "Text",
+          "default": "Free Shipping"
+        },
+        {
+          "type": "url",
+          "id": "link",
+          "label": "Link"
+        }
+      ]
+    },
+    {
+      "type": "announcement",
+      "name": "t:sections.toolbar.blocks.announcement.name",
+      "limit": 3,
+      "settings": [
+        {
+          "type": "richtext",
+          "id": "richtext",
+          "label": "t:sections.toolbar.blocks.announcement.settings.richtext.label",
+          "default": "<p>Hassle-free returns. 30-day postage paid returns</p>"
+        },
+        {
+          "type": "richtext",
+          "id": "richtext_mobile",
+          "label": "t:sections.toolbar.blocks.announcement.settings.richtext_mobile.label"
+        }
+      ]
+    }
+  ],
+  "default": {
+    "blocks": [
+      {
+        "type": "announcement",
+        "settings": {
+          "richtext": "<p>Free shipping on all orders over $100</p>"
+        }
+      },
+      {
+        "type": "announcement",
+        "settings": {
+          "richtext": "<p>Hassle-free returns. 30-day postage paid returns</p>"
+        }
+      }
+    ]
+  }
+}
+{% endschema %}

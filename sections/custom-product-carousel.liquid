@@ -1,0 +1,204 @@
+{%- liquid
+  assign collection = collections[section.settings.collection]
+  assign products_to_show = section.settings.products_count | default: 6
+-%}
+
+{%- comment -%} Só mostra o carousel se não estiver na página de search com resultados {%- endcomment -%}
+{%- liquid
+  assign show_carousel = true
+  if template == 'search' and search.results != blank and search.results_count > 0
+    assign show_carousel = false
+  endif
+-%}
+
+{%- if show_carousel -%}
+<div class="custom-product-carousel" data-section-id="{{ section.id }}">
+  <div class="page-width">
+    {%- if section.settings.title != blank -%}
+      <div class="custom-product-carousel__header">
+        <h2 class="custom-product-carousel__title">
+          {{ section.settings.title }}
+        </h2>
+      </div>
+    {%- endif -%}
+
+    <div class="custom-product-carousel__container">
+      {%- comment -%} Arrows Desktop {%- endcomment -%}
+      <button 
+        type="button" 
+        class="custom-product-carousel__arrow custom-product-carousel__arrow--prev"
+        data-carousel-prev
+        aria-label="Anterior"
+      >
+        <svg width="36" height="36" viewBox="0 0 36 36" fill="none">
+          <path d="M13.5 9L22.5 18L13.5 27" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+        </svg>
+      </button>
+
+      <button 
+        type="button" 
+        class="custom-product-carousel__arrow custom-product-carousel__arrow--next"
+        data-carousel-next
+        aria-label="Próximo"
+      >
+        <svg width="36" height="36" viewBox="0 0 36 36" fill="none">
+          <path d="M13.5 9L22.5 18L13.5 27" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+        </svg>
+      </button>
+
+      <div class="blaze-slider custom-carousel" data-carousel>
+          <div class="blaze-container">
+            <div class="blaze-track-container">
+              <div class="blaze-track">
+                {%- if collection != blank and collection.products_count > 0 -%}
+                  {%- for product in collection.products limit: products_to_show -%}
+                    <div class="blaze-slide">
+                      {%- render 'custom-product-card', product: product, show_new_badge: section.settings.show_new_badge -%}
+                    </div>
+                  {%- endfor -%}
+                {%- else -%}
+                  {%- comment -%} Placeholder products {%- endcomment -%}
+                  {%- for i in (1..3) -%}
+                    <div class="blaze-slide">
+                      <div class="custom-product-card">
+                        <div class="custom-product-card__image-wrapper">
+                          {{ 'product-1' | placeholder_svg_tag: 'placeholder-svg' }}
+                        </div>
+                        <div class="custom-product-card__info">
+                          <p class="custom-product-card__title">Produto Exemplo {{ i }}</p>
+                          <div class="custom-product-card__pricing">
+                            <p class="custom-product-card__price">R$ 99,90</p>
+                          </div>
+                        </div>
+                        <button class="custom-product-card__buy-btn">Comprar</button>
+                      </div>
+                    </div>
+                  {%- endfor -%}
+                {%- endif -%}
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      {%- comment -%} Dots {%- endcomment -%}
+      <div class="custom-product-carousel__dots" data-carousel-dots>
+        {%- if collection != blank -%}
+          {%- assign total_products = collection.products_count | at_most: products_to_show -%}
+          {%- for i in (1..total_products) -%}
+            <span class="custom-product-carousel__dot{% if forloop.first %} is-active{% endif %}"></span>
+          {%- endfor -%}
+        {%- else -%}
+          <span class="custom-product-carousel__dot is-active"></span>
+          <span class="custom-product-carousel__dot"></span>
+          <span class="custom-product-carousel__dot"></span>
+        {%- endif -%}
+      </div>
+    </div>
+  </div>
+</div>
+{%- endif -%}
+
+<script>
+  document.addEventListener('DOMContentLoaded', function() {
+    const carousel = document.querySelector('[data-section-id="{{ section.id }}"] [data-carousel]');
+    if (!carousel) return;
+
+    const blazeSlider = new BlazeSlider(carousel, {
+      all: {
+        slidesToShow: 4,
+        slideGap: '40px',
+        loop: true,
+        enableAutoplay: {{ section.settings.autoplay }},
+        autoplayInterval: {{ section.settings.autoplay_speed | times: 1000 }},
+      },
+      '(max-width: 1200px)': {
+        slidesToShow: 3,
+        slideGap: '30px',
+      },
+      '(max-width: 768px)': {
+        slidesToShow: 1.3,
+        slideGap: '20px',
+      }
+    });
+
+    // Conectar arrows
+    const prevBtn = document.querySelector('[data-section-id="{{ section.id }}"] [data-carousel-prev]');
+    const nextBtn = document.querySelector('[data-section-id="{{ section.id }}"] [data-carousel-next]');
+
+    if (prevBtn) {
+      prevBtn.addEventListener('click', () => blazeSlider.prev());
+    }
+
+    if (nextBtn) {
+      nextBtn.addEventListener('click', () => blazeSlider.next());
+    }
+
+    // Atualizar dots
+    const dots = document.querySelectorAll('[data-section-id="{{ section.id }}"] .custom-product-carousel__dot');
+    
+    blazeSlider.onSlide((pageIndex) => {
+      dots.forEach((dot, index) => {
+        dot.classList.toggle('is-active', index === pageIndex);
+      });
+    });
+  });
+</script>
+
+{% schema %}
+{
+  "name": "Carousel de Produtos",
+  "class": "section-custom-carousel",
+  "settings": [
+    {
+      "type": "text",
+      "id": "title",
+      "label": "Título",
+      "default": "Best Sellers"
+    },
+    {
+      "type": "collection",
+      "id": "collection",
+      "label": "Coleção"
+    },
+    {
+      "type": "range",
+      "id": "products_count",
+      "min": 3,
+      "max": 12,
+      "step": 1,
+      "label": "Número de produtos",
+      "default": 6
+    },
+    {
+      "type": "checkbox",
+      "id": "show_new_badge",
+      "label": "Mostrar badge 'NOVO'",
+      "default": false,
+      "info": "Produtos adicionados nos últimos 30 dias"
+    },
+    {
+      "type": "checkbox",
+      "id": "autoplay",
+      "label": "Autoplay",
+      "default": false
+    },
+    {
+      "type": "range",
+      "id": "autoplay_speed",
+      "min": 3,
+      "max": 10,
+      "step": 1,
+      "unit": "s",
+      "label": "Velocidade do autoplay",
+      "default": 5
+    }
+  ],
+  "presets": [
+    {
+      "name": "Carousel de Produtos",
+      "category": "Produtos"
+    }
+  ]
+}
+{% endschema %}

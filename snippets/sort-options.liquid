@@ -1,0 +1,61 @@
+{% comment %}
+  Shopify Sort Options with "Ordenar por" default option
+  Usage: {% render 'sort-options', sort_by: collection.sort_by, use_select: true %}
+  Or: {% render 'sort-options', sort_by: params.sort_by, use_select: true %}
+{% endcomment %}
+
+{% assign sort_options = 'price-ascending,price-descending,created-descending,best-selling' | split: ',' %}
+{% assign current_sort_by = sort_by | default: collection.sort_by %}
+
+{% if use_select %}
+  <div class='sort-options'>
+    <facet-field name='sort_by' id='SortByFacetField'>
+      <form action='{{ collection.url }}' method='get'>
+        <select name='sort_by' id='SortBy' class='filter-group__select'>
+          <option value=''>ORDERNAR POR</option>
+
+          {% for option in sort_options %}
+            <option
+              value='{{ option }}'
+              {% if current_sort_by == option %}
+                selected
+              {% endif %}
+            >
+              {% assign translate = 'collections.sort_options.' | append: option | replace: '-', '_' %}
+              {{ translate | t }}
+            </option>
+          {% endfor %}
+        </select>
+
+        {% for param in params %}
+          {% unless param[0] == 'sort_by' %}
+            <input type='hidden' name='{{ param[0] }}' value='{{ param[1] }}'>
+          {% endunless %}
+        {% endfor %}
+      </form>
+    </facet-field>
+  </div>
+{% else %}
+  <facet-field name='sort_by' id='SortByFacetField'>
+    <ul class='filter__list'>
+      {% for option in sort_options %}
+        <li class='filter__item'>
+          <label class='filter_label' for='Filter-sort_by-{{ option }}'>
+            <input
+              type='radio'
+              name='sort_by'
+              value='{{ option }}'
+              id='Filter-sort_by-{{ option }}'
+              class='filter-group__checkbox custom-checkbox'
+              {% if current_sort_by == option %}
+                checked
+              {% endif %}
+            >
+            {% assign translate = 'collections.sort_options.' | append: option | replace: '-', '_' %}
+            {{ translate | t }}
+          </label>
+        </li>
+      {% endfor %}
+    </ul>
+  </facet-field>
+{% endif %}

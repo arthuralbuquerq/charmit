@@ -1,0 +1,168 @@
+{{ 'hero-category-navigation.css' | asset_url | stylesheet_tag }}
+<script src="{{ 'hero-category-navigation.js' | asset_url }}" defer></script>
+
+{%- liquid
+  assign subcollections_found = false
+  assign subcollection_links = blank
+  assign lang_code_string = request.locale.iso_code | prepend: '/' | downcase
+  assign collection_handle_normalized = collection.handle
+
+  for link in linklists['main-menu'].links
+    if link.url contains '/collections/'
+      assign link_handle = link.url | remove: '/collections/' | remove: lang_code_string | remove: '/' | strip
+      if link_handle == collection_handle_normalized and link.levels > 0
+        assign subcollection_links = link.links
+        assign subcollections_found = true
+        break
+      endif
+    endif
+
+    for sub_link in link.links
+      if sub_link.url contains '/collections/'
+        assign sub_link_handle = sub_link.url | remove: '/collections/' | remove: lang_code_string | remove: '/' | strip
+        if sub_link_handle == collection_handle_normalized and sub_link.levels > 0
+          assign subcollection_links = sub_link.links
+          assign subcollections_found = true
+          break
+        endif
+      endif
+    endfor
+
+    if subcollections_found
+      break
+    endif
+  endfor
+-%}
+
+<section class="hero-category-navigation">
+  {%- if collection.image -%}
+    <div class="hero-category-navigation__banner">
+      <div class="hero-category-navigation__image">
+        <img
+          src="{{ collection.image | image_url }}"
+          alt="{{ collection.image.alt }}"
+          width="100%"
+          height="100%"
+        >
+      </div>
+    </div>
+  {%- endif -%}
+
+  {%- if subcollections_found and subcollection_links.size > 0 -%}
+    {%- liquid
+      assign valid_subcollections_count = 0
+      for sub_collection_link in subcollection_links
+        if sub_collection_link.url contains '/collections/'
+          assign sub_collection_handle = sub_collection_link.url | remove: '/collections/' | remove: lang_code_string | remove: '/' | strip
+          assign subcollection = collections[sub_collection_handle]
+          if subcollection != blank
+            assign valid_subcollections_count = valid_subcollections_count | plus: 1
+          endif
+        endif
+      endfor
+    -%}
+    <div class="hero-category-navigation__content">
+      <div class="page-width">
+        <div class="hero-category-navigation__header">
+          <h2 class="hero-category-navigation__title">{{ collection.title }}</h2>
+        </div>
+
+        <div
+          class="blaze-slider hero-category-navigation__slider{% if valid_subcollections_count < 6 %} hero-category-navigation__slider--few-items{% endif %}"
+          id="HeroCategoryNavigationSlider-{{ section.id }}"
+          data-total-items="{{ valid_subcollections_count }}"
+        >
+          <div class="blaze-track">
+            {%- for sub_collection_link in subcollection_links -%}
+              {%- if sub_collection_link.url contains '/collections/' -%}
+                {%- liquid
+                  assign sub_collection_handle = sub_collection_link.url | remove: '/collections/' | remove: lang_code_string | remove: '/' | strip
+                  assign subcollection = collections[sub_collection_handle]
+                -%}
+                {%- if subcollection != blank -%}
+                  <div class="blaze-slide">
+                    <a href="{{ subcollection.url }}" class="hero-category-navigation__card">
+                      <div class="hero-category-navigation__card-image">
+                        {%- if subcollection.image -%}
+                          {%- assign subcollection_image = subcollection.image -%}
+                        {%- else -%}
+                          {%- assign subcollection_image = subcollection.products.first.featured_media.preview_image -%}
+                        {%- endif -%}
+                        {%- if subcollection_image -%}
+                          {%- assign img_url = subcollection_image | image_url: width: 400 -%}
+                          <img
+                            class="lazyload"
+                            src="{{ img_url }}"
+                            loading="lazy"
+                            width="{{ subcollection_image.width | default: 400 }}"
+                            height="{{ subcollection_image.height | default: 300 }}"
+                            alt="{{ subcollection_image.alt | escape | default: subcollection.title }}"
+                          >
+                          <noscript>
+                            <img
+                              class="lazyloaded"
+                              src="{{ subcollection_image | image_url: width: 400 }}"
+                              width="{{ subcollection_image.width | default: 400 }}"
+                              height="{{ subcollection_image.height | default: 300 }}"
+                              alt="{{ subcollection_image.alt | escape | default: subcollection.title }}"
+                            >
+                          </noscript>
+                        {%- else -%}
+                          {%- capture placeholder -%}collection-{% cycle 1, 2, 3, 4, 5, 6 %}{%- endcapture -%}
+                          <div class="hero-category-navigation__card-image-placeholder">
+                            {{ placeholder | placeholder_svg_tag: 'placeholder-svg' }}
+                          </div>
+                        {%- endif -%}
+                      </div>
+
+                      <div class="hero-category-navigation__card-content">
+                        <h3 class="hero-category-navigation__card-title">
+                          {{ sub_collection_link.title | default: subcollection.title }}
+                        </h3>
+                      </div>
+                    </a>
+                  </div>
+                {%- endif -%}
+              {%- endif -%}
+            {%- endfor -%}
+          </div>
+          <button class="blaze-prev" aria-label="Previous slide">
+            <svg
+              viewBox="0 0 13 22"
+              fill="none"
+              xmlns="http://www.w3.org/2000/svg"
+            >
+              <path d="M12 21L2 11L12 1.00458" stroke="#000" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"></path>
+            </svg>
+          </button>
+          <button class="blaze-next" aria-label="Next slide">
+            <svg
+              viewBox="0 0 13 22"
+              fill="none"
+              xmlns="http://www.w3.org/2000/svg"
+            >
+              <path d="M1 1L11 11L1 20.9954" stroke="#000" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"></path>
+            </svg>
+          </button>
+        </div>
+      </div>
+    </div>
+  {%- endif -%}
+</section>
+
+{% schema %}
+{
+  "name": "Hero Category Navigation",
+  "settings": [
+    {
+      "type": "paragraph",
+      "content": "As subcoleções são detectadas automaticamente através do menu de navegação. Certifique-se de que a coleção atual tenha subcoleções configuradas no menu principal."
+    }
+  ],
+  "presets": [
+    {
+      "name": "Hero Category Navigation"
+    }
+  ]
+}
+{% endschema %}

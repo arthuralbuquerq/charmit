@@ -1,0 +1,75 @@
+{%- comment -%}
+  Snippet: Tabela de Medidas - Modal
+  Modal que exibe a imagem da tabela de medidas do produto
+{%- endcomment -%}
+
+<div id="SizeTableModal" class="modal modal--square size-table-modal">
+  <div class="modal__inner">
+    <div class="modal__centered">
+      <div class="modal__centered-content size-table-modal__content">
+        <div class="size-table-modal__image-wrapper">
+          <p class="size-table-modal__empty">Carregando tabela de medidas...</p>
+        </div>
+      </div>
+
+      <button
+        type="button"
+        class="btn btn--circle btn--icon modal__close js-modal-close"
+        aria-label="Fechar modal"
+      >
+        <svg
+          aria-hidden="true"
+          focusable="false"
+          role="presentation"
+          class="icon icon-close"
+          viewBox="0 0 64 64"
+        >
+          <defs>
+            <style>
+              .cls-1 {
+                fill: none;
+                stroke: #000;
+                stroke-miterlimit: 10;
+                stroke-width: 2px;
+              }
+            </style>
+          </defs>
+          <path
+            class="cls-1"
+            d="M19 17.61l27.12 27.13m0-27.13L19 44.74"
+          />
+        </svg>
+        <span class="icon__fallback-text">{{ 'general.accessibility.close_modal' | t | json }}</span>
+      </button>
+    </div>
+  </div>
+</div>
+
+<script>
+  (function() {
+    function initSizeTableModal() {
+      var modalElement = document.getElementById('SizeTableModal');
+      if (!modalElement) return;
+      
+      // Verifica se já foi inicializado
+      if (modalElement.dataset.initialized === 'true') return;
+      
+      if (typeof theme !== 'undefined' && theme.Modals) {
+        var sizeTableModal = new theme.Modals('SizeTableModal', 'size-table');
+        modalElement.dataset.initialized = 'true';
+      }
+    }
+    
+    // Tenta inicializar imediatamente
+    initSizeTableModal();
+    
+    // Tenta novamente quando o DOM estiver pronto
+    if (document.readyState === 'loading') {
+      document.addEventListener('DOMContentLoaded', initSizeTableModal);
+    }
+    
+    // Tenta novamente após um pequeno delay para garantir que theme.js foi carregado
+    setTimeout(initSizeTableModal, 500);
+  })();
+</script>
+

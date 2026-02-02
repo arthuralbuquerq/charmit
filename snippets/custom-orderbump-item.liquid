@@ -1,0 +1,83 @@
+{%- comment -%}
+  Custom Orderbump Item
+  Produto complementar para orderbump no cart drawer
+  Parâmetros:
+    - product: produto a ser exibido
+    - discount_percent: percentual de desconto (opcional)
+{%- endcomment -%}
+
+{%- liquid
+  assign discount_percent = discount_percent | default: 30
+  assign discount_multiplier = discount_percent | times: 1.0 | divided_by: 100.0
+  
+  assign selected_variant = product.selected_or_first_available_variant
+  assign variant_price = selected_variant.price
+  assign variant_compare_price = selected_variant.compare_at_price | default: variant_price
+  
+  assign discount_amount = variant_price | times: discount_multiplier
+  assign final_price = variant_price | minus: discount_amount
+  
+  if variant_compare_price > variant_price
+    assign real_discount = variant_compare_price | minus: final_price | times: 100.0 | divided_by: variant_compare_price | round
+  else
+    assign real_discount = discount_percent
+  endif
+-%}
+
+{%- comment -%} URL da imagem {%- endcomment -%}
+{%- assign img_url = product.featured_image | img_url: '1x1' | replace: '_1x1.', '_{width}x.' -%}
+
+<div class="custom-orderbump-item" data-orderbump-product-id="{{ product.id }}" data-orderbump-variant-id="{{ selected_variant.id }}">
+  <div class="custom-orderbump-item__image-wrapper">
+    <a href="{{ product.url }}" class="custom-orderbump-item__image-link">
+      <img 
+        class="custom-orderbump-item__image lazyload"
+        data-src="{{ img_url }}"
+        data-widths="[100, 200, 300]"
+        data-aspectratio="{{ product.featured_image.aspect_ratio }}"
+        data-sizes="auto"
+        alt="{{ product.title | escape }}"
+        loading="lazy"
+      >
+      <noscript>
+        <img src="{{ product.featured_image | img_url: '200x' }}" alt="{{ product.title | escape }}">
+      </noscript>
+    </a>
+  </div>
+
+  <div class="custom-orderbump-item__content">
+    <div class="custom-orderbump-item__info">
+      <a href="{{ product.url }}" class="custom-orderbump-item__title">
+        {{ product.title }}
+      </a>
+      
+      <div class="custom-orderbump-item__pricing">
+        {%- comment -%} Linha 1: Compare at price + Preço do produto {%- endcomment -%}
+        <div class="custom-orderbump-item__price-row">
+          {%- if variant_compare_price > variant_price -%}
+            <span class="custom-orderbump-item__compare-price">
+              {{ variant_compare_price | money_without_trailing_zeros }}
+            </span>
+          {%- endif -%}
+          <span class="custom-orderbump-item__price">
+            {{ final_price | money_without_trailing_zeros }}
+          </span>
+        </div>
+      </div>
+    </div>
+
+    <button 
+      type="button" 
+      class="custom-orderbump-item__add-btn"
+      data-orderbump-add
+      data-product-id="{{ product.id }}"
+      data-variant-id="{{ selected_variant.id }}"
+      aria-label="Adicionar {{ product.title | escape }} ao carrinho"
+    >
+      <svg class="custom-orderbump-item__add-icon" width="15" height="15" viewBox="0 0 15 15" fill="none">
+        <path d="M7.5 3V12M3 7.5H12" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/>
+      </svg>
+      <span>ADICIONAR</span>
+    </button>
+  </div>
+</div>

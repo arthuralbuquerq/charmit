@@ -1,0 +1,222 @@
+{%- form 'product', product, id: form_id, class: 'product-single__form' -%}
+  {%- if shop.taxes_included or shop.shipping_policy.body != blank -%}
+    <div class="product__policies rte">
+      {%- if shop.taxes_included -%}
+        {{ 'products.product.include_taxes' | t }}
+      {%- endif -%}
+      {%- if shop.shipping_policy.body != blank -%}
+        {{ 'products.product.shipping_policy_html' | t: link: shop.shipping_policy.url }}
+      {%- endif -%}
+    </div>
+  {%- endif -%}
+
+  {%- liquid
+    assign enable_dynamic_buttons = false
+    if show_dynamic_checkout and template != 'product.preorder'
+      assign enable_dynamic_buttons = true
+    endif
+  -%}
+
+  {%- if enable_dynamic_buttons -%}
+    <div class="payment-buttons">
+  {%- endif -%}
+
+  {%- liquid
+    assign default_text = 'Adicionar ao Carrinho'
+    assign button_text = 'Adicionar ao Carrinho'
+    if template contains 'preorder'
+      assign default_text = 'Pedido antecipado'
+      assign button_text = 'Pedido antecipado'
+    endif
+    unless current_variant.available
+      assign button_text = 'Esgotado'
+    endunless
+  -%}
+
+  <div class="product-form__quantity-cart-wrapper">
+    <input
+      type="hidden"
+      id="Quantity-{{ form_id }}"
+      name="quantity"
+      value="1"
+    >
+    <button
+      type="button"
+      name="add"
+      id="product-add-to-cart"
+      data-add-to-cart
+      data-custom-add-to-cart
+      class="btn btn--full add-to-cart{% if enable_dynamic_buttons and product.selling_plan_groups == empty %} btn--secondary{% endif %}"
+      {% unless current_variant.available %}
+        disabled="disabled"
+      {% endunless %}
+      onclick="addToCartCustom(this, event)"
+    >
+      <span data-add-to-cart-text data-default-text="{{ default_text }}">
+        {{ button_text }}
+      </span>
+    </button>
+  </div>
+
+  <script>
+    // Seletor de quantidade removido - sempre usa quantidade 1
+
+    function addToCartCustom(btn, event) {
+      event.preventDefault();
+      event.stopPropagation();
+
+      const form = btn.closest('form');
+      const formData = new FormData(form);
+
+      // Loading visual
+      const textEl = btn.querySelector('[data-add-to-cart-text]');
+      const originalText = textEl.textContent;
+      btn.style.opacity = '0.6';
+      btn.style.pointerEvents = 'none';
+      textEl.textContent = 'Adicionando...';
+
+      fetch('/cart/add.js', {
+        method: 'POST',
+        body: formData,
+      })
+        .then((response) => response.json())
+        .then(async (item) => {
+          // Verifica se houve erro na resposta
+          if (item.description && !item.variant_id) {
+            btn.style.opacity = '1';
+            btn.style.pointerEvents = 'auto';
+            textEl.textContent = originalText;
+            alert(item.description || 'Erro ao adicionar produto');
+            return;
+          }
+
+          // Feedback visual
+          textEl.textContent = '✓ Adicionado!';
+
+          setTimeout(() => {
+            btn.style.opacity = '1';
+            btn.style.pointerEvents = 'auto';
+            textEl.textContent = originalText;
+          }, 800);
+
+          // Se produto foi adicionado com sucesso, carrega carrinho e abre
+          if (window.customCartDrawerInstance && item.variant_id) {
+            const wasEmpty = await window.customCartDrawerInstance.isCartEmpty();
+            
+            // Prepara UI se carrinho estava vazio
+            if (wasEmpty) {
+              const emptyState = window.customCartDrawerInstance.productsContainer?.querySelector('.custom-cart-drawer__empty');
+              if (emptyState) emptyState.style.display = 'none';
+
+              let itemsWrapper = window.customCartDrawerInstance.productsContainer?.querySelector('.custom-cart-drawer__items-wrapper');
+              if (!itemsWrapper && window.customCartDrawerInstance.productsContainer) {
+                itemsWrapper = document.createElement('div');
+                itemsWrapper.className = 'custom-cart-drawer__items-wrapper';
+                window.customCartDrawerInstance.productsContainer.appendChild(itemsWrapper);
+              }
+
+              const footer = window.customCartDrawerInstance.drawer.querySelector('.custom-cart-drawer__footer');
+              const clearSection = window.customCartDrawerInstance.drawer.querySelector('.custom-cart-drawer__clear');
+              if (footer) footer.classList.remove('is-hidden');
+              if (clearSection) clearSection.classList.remove('is-hidden');
+            }
+
+            // Carrega e renderiza o carrinho PRIMEIRO, depois abre
+            const cart = await window.customCartDrawerInstance.loadCart();
+            
+            // Só abre se realmente tiver itens e conteúdo renderizado
+            if (cart && cart.items && cart.items.length > 0) {
+              // Garante que o DOM está totalmente atualizado antes de abrir
+              await new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve)));
+              
+              window.customCartDrawerInstance.open();
+              
+              const orderbumpSection = window.customCartDrawerInstance.drawer.querySelector('[data-orderbump-section]');
+              if (orderbumpSection && orderbumpSection.classList.contains('is-hidden')) {
+                window.customCartDrawerInstance.refreshOrderbump().catch(() => {});
+              } else if (orderbumpSection) {
+                orderbumpSection.classList.remove('is-hidden');
+                requestAnimationFrame(() => window.customCartDrawerInstance.initOrderbump());
+              } else {
+                window.customCartDrawerInstance.refreshOrderbump().catch(() => {});
+              }
+            }
+          }
+        })
+        .catch((error) => {
+          btn.style.opacity = '1';
+          btn.style.pointerEvents = 'auto';
+          textEl.textContent = originalText;
+          alert('Erro ao adicionar produto');
+        });
+    }
+  </script>
+
+  {%- if enable_dynamic_buttons -%}
+    {{ form | payment_button }}
+  {%- endif -%}
+
+  {%- if enable_dynamic_buttons -%}
+    </div>
+  {%- endif -%}
+
+  <div class="shopify-payment-terms product__policies">{{ form | payment_terms }}</div>
+
+  <select name="id" data-product-select class="product-single__variants no-js">
+    {%- for variant in product.variants -%}
+      {%- if variant.available -%}
+        <option
+          {% if variant == product.selected_or_first_available_variant %}
+            selected="selected"
+          {% endif %}
+          value="{{ variant.id }}"
+        >
+          {{ variant.title }} - {{ variant.price | money_with_currency }}
+        </option>
+      {%- else -%}
+        <option disabled="disabled">{{ variant.title }} - {{ 'products.product.sold_out' | t }}</option>
+      {%- endif -%}
+    {%- endfor -%}
+  </select>
+
+  <textarea data-variant-json class="hide" aria-hidden="true" aria-label="Product JSON">
+    {{ product.variants | json }}
+  </textarea>
+  {%- if product.options.size > 1 -%}
+    <textarea data-current-variant-json class="hide" aria-hidden="true" aria-label="Variant JSON">
+      {{ current_variant | json }}
+    </textarea>
+  {%- endif -%}
+{%- endform -%}
+
+<style>
+  div[data-banners] {
+    display: none !important;
+  }
+
+  .product-form__quantity-cart-wrapper {
+    display: flex;
+    flex-direction: row;
+    align-items: center;
+    width: 100%;
+
+    @media (min-width: 769px) {
+      padding-top: 1rem;
+    }
+  }
+
+  .product-form__quantity-cart-wrapper .add-to-cart {
+    width: 100%;
+    flex: 1;
+  }
+
+  .swym-button-bar {
+    display: none !important;
+  }
+
+  @media (max-width: 768px) {
+    .product-form__quantity-cart-wrapper .add-to-cart {
+      width: 100%;
+    }
+  }
+</style>

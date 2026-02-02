@@ -1,0 +1,112 @@
+/* Custom styles para range slider de preço nos filtros dinâmicos */
+
+/* Esconder inputs de preço */
+.collection-dynamic-filters__price-inputs,
+.collection-dynamic-filters__mobile-price-inputs {
+  display: none !important;
+}
+
+/* Wrapper do slider */
+.collection-dynamic-filters__price-slider-wrapper,
+.collection-dynamic-filters__mobile-price-slider-wrapper {
+  margin-bottom: 20px;
+  padding: 20px 0;
+}
+
+/* Display dos valores */
+.collection-dynamic-filters__price-slider-display,
+.collection-dynamic-filters__mobile-price-slider-display {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 16px;
+  font-size: 14px;
+  font-weight: 500;
+  color: #1c1d1d;
+  color: var(--colorTextBody);
+}
+
+.collection-dynamic-filters__price-slider-min,
+.collection-dynamic-filters__price-slider-max,
+.collection-dynamic-filters__mobile-price-slider-min,
+.collection-dynamic-filters__mobile-price-slider-max {
+  font-weight: 600;
+}
+
+.collection-dynamic-filters__price-slider-separator,
+.collection-dynamic-filters__mobile-price-slider-separator {
+  margin: 0 8px;
+  color: #999;
+}
+
+/* Container do slider noUiSlider */
+.collection-dynamic-filters__price-slider,
+.collection-dynamic-filters__mobile-price-slider {
+  height: 4px;
+  background: #e8e8e1;
+  background: var(--colorBorder);
+  border-radius: 2px;
+  position: relative;
+  margin: 0 8px;
+}
+
+/* Estilos do noUiSlider */
+.collection-dynamic-filters__price-slider .noUi-connect,
+.collection-dynamic-filters__mobile-price-slider .noUi-connect {
+  background: #1c1d1d;
+  background: var(--colorTextBody);
+  height: 4px;
+}
+
+.collection-dynamic-filters__price-slider .noUi-handle,
+.collection-dynamic-filters__mobile-price-slider .noUi-handle {
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+  background: #ffffff;
+  background: var(--colorBody);
+  border: 2px solid #1c1d1d;
+  border: 2px solid var(--colorTextBody);
+  box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+  cursor: grab;
+  top: -7px;
+  right: -9px;
+}
+
+.collection-dynamic-filters__price-slider .noUi-handle:active,
+.collection-dynamic-filters__mobile-price-slider .noUi-handle:active {
+  cursor: grabbing;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.2);
+}
+
+.collection-dynamic-filters__price-slider .noUi-handle:before,
+.collection-dynamic-filters__price-slider .noUi-handle:after,
+.collection-dynamic-filters__mobile-price-slider .noUi-handle:before,
+.collection-dynamic-filters__mobile-price-slider .noUi-handle:after {
+  display: none;
+}
+
+.collection-dynamic-filters__price-slider .noUi-target,
+.collection-dynamic-filters__mobile-price-slider .noUi-target {
+  background: transparent;
+  border: none;
+  box-shadow: none;
+}
+
+/* Tooltip dos valores (opcional) */
+.collection-dynamic-filters__price-slider .noUi-tooltip,
+.collection-dynamic-filters__mobile-price-slider .noUi-tooltip {
+  display: none;
+}
+
+/* Responsive */
+@media (max-width: 768px) {
+  .collection-dynamic-filters__mobile-price-slider-wrapper {
+    padding: 16px 0;
+  }
+
+  .collection-dynamic-filters__mobile-price-slider-display {
+    font-size: 13px;
+    margin-bottom: 12px;
+  }
+}

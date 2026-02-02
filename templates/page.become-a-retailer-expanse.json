@@ -1,0 +1,40 @@
+/*
+ * ------------------------------------------------------------
+ * IMPORTANT: The contents of this file are auto-generated.
+ *
+ * This file may be updated by the Shopify admin theme editor
+ * or related systems. Please exercise caution as any changes
+ * made to this file may be overwritten.
+ * ------------------------------------------------------------
+ */
+{
+  "sections": {
+    "main": {
+      "type": "main-page",
+      "disabled": true,
+      "settings": {}
+    },
+    "16533413118370d849": {
+      "type": "text-and-image",
+      "settings": {
+        "image": "shopify://shop_images/63359c56a40b930ede5bacb417beaa05.png",
+        "image2": "shopify://shop_images/Adicione_alguns_Charms.jpg",
+        "image_width": 700,
+        "subtitle": "",
+        "title": "SEJA UM REVENDEDOR",
+        "text": "<p>Agradecemos o seu interesse em se juntar a um grupo seleto das melhores lojas especializadas em todo o mundo que vendem CHARM IT!. </p><p>Valorizamos nossos parceiros varejistas especializados que estão totalmente comprometidos em manter a estética da nossa marca e nossos padrões de merchandising (exposição de produtos). Compartilhe nossa paixão e sucesso tornando nossa marca especial uma das mais vendidas em sua loja! Para ser considerado um revendedor CHARM IT!:</p><p>1. Preencha nosso formulário de inscrição para revendedores.</p><p>2. Baixe o formulário e após o preenchimento envie para faleconosco@charmit.com.br  em breve nosso departamento responsável lhe dará um retorno.</p><p>3. Observe que são necessárias no mínimo 3 fotografias da sua loja junto com a sua inscrição. Como a marca preza muito pela estética, escolha fotos que mostrem bem a vitrine, o interior e como você expõe marcas similares. Isso é o que define a \"aprovação\" da sua loja. Todos os potenciais revendedores especializados são analisadosindividualmente por nossa equipe de vendas para garantir que cada loja seja o ajuste perfeito para nossa marca.</p><p>Estamos ansiosos pela oportunidade de sermos parceiros!</p>",
+        "button_label": "Baixar Formulário",
+        "button_link": "https://cdn.shopify.com/s/files/1/2335/7491/files/Retail_Application.pdf?15821466312080648196",
+        "button_style": "primary",
+        "align_text": "left",
+        "layout": "right",
+        "color_scheme": "none",
+        "divider": false
+      }
+    }
+  },
+  "order": [
+    "main",
+    "16533413118370d849"
+  ]
+}

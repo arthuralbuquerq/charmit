@@ -1,0 +1,137 @@
+{%- comment -%}
+  Snippet: Tabela de Medidas - Trigger
+  Exibe um texto clicável que abre um modal com a imagem da tabela de medidas
+  A imagem vem do metafield: product.metafields.custom.tabela_medidas
+{%- endcomment -%}
+
+{%- liquid
+  assign size_table_image = product.metafields.custom.tabela_medidas
+  assign trigger_text = block.settings.trigger_text | default: 'Ver Tabela de Medidas'
+  assign img_url = blank
+  assign img_alt = 'Tabela de Medidas'
+-%}
+
+{%- if size_table_image != blank -%}
+  {%- liquid
+    # Para metafields do tipo file, acessa o valor
+    if size_table_image.value != blank
+      assign image_file = size_table_image.value
+      assign img_url = image_file | image_url: width: 1200
+      if image_file.alt != blank
+        assign img_alt = image_file.alt
+      endif
+      # Se não tiver .value, tenta usar diretamente
+    elsif size_table_image.url != blank
+      assign img_url = size_table_image.url
+      if size_table_image.alt != blank
+        assign img_alt = size_table_image.alt
+      endif
+    else
+      # Última tentativa: usar o filtro image_url diretamente
+      assign img_url = size_table_image | image_url: width: 1200
+    endif
+  -%}
+
+  {%- if img_url != blank -%}
+    <div class="size-table-trigger-wrapper" {{ block.shopify_attributes }}>
+      <button
+        type="button"
+        class="size-table-trigger js-modal-open-size-table"
+        aria-label="{{ trigger_text }}"
+        data-product-id="{{ product.id }}"
+        data-image-url="{{ img_url }}"
+        data-image-alt="{{ img_alt }}"
+      >
+        <span class="size-table-trigger__text">{{ trigger_text }}</span>
+        <svg
+          aria-hidden="true"
+          focusable="false"
+          role="presentation"
+          class="icon icon-size-chart size-table-trigger__icon"
+          viewBox="0 0 64 64"
+        >
+          <defs>
+            <style>
+              .a {
+                fill: none;
+                stroke: currentColor;
+                stroke-width: 2px;
+              }
+            </style>
+          </defs>
+          <path class="a" d="M22.39 33.53c-7.46 0-13.5-3.9-13.5-8.72s6-8.72 13.5-8.72 13.5 3.9 13.5 8.72a12 12 0 0 1-.22 1.73"></path>
+          <ellipse cx="22.39" cy="24.81" rx="3.28" ry="2.12"></ellipse>
+          <path class="a" d="M8.89 24.81V38.5c0 7.9 6.4 9.41 14.3 9.41h31.92V33.53H22.39M46.78 33.53v7.44M38.65 33.53v7.44M30.52 33.53v7.44M22.39 33.53v7.44"></path>
+        </svg>
+      </button>
+    </div>
+
+    <script>
+      (function () {
+        function updateModalImage(imageUrl, imageAlt) {
+          if (!imageUrl) return;
+
+          var modalContent = document.querySelector('#SizeTableModal .size-table-modal__content');
+          if (!modalContent) return;
+
+          var imageWrapper = modalContent.querySelector('.size-table-modal__image-wrapper');
+          if (!imageWrapper) {
+            imageWrapper = document.createElement('div');
+            imageWrapper.className = 'size-table-modal__image-wrapper';
+            modalContent.innerHTML = '';
+            modalContent.appendChild(imageWrapper);
+          }
+
+          // Remove o texto de carregamento
+          var emptyText = imageWrapper.querySelector('.size-table-modal__empty');
+          if (emptyText) {
+            emptyText.remove();
+          }
+
+          // Cria ou atualiza a imagem
+          var img = imageWrapper.querySelector('.size-table-modal__image');
+          if (!img) {
+            img = document.createElement('img');
+            img.className = 'size-table-modal__image';
+            img.loading = 'lazy';
+            imageWrapper.appendChild(img);
+          }
+
+          img.src = imageUrl;
+          img.alt = imageAlt || 'Tabela de Medidas';
+        }
+
+        // Atualiza a imagem quando o botão for clicado
+        document.addEventListener('click', function (e) {
+          var trigger = e.target.closest('.js-modal-open-size-table');
+          if (!trigger) return;
+
+          var imageUrl = trigger.dataset.imageUrl;
+          var imageAlt = trigger.dataset.imageAlt || 'Tabela de Medidas';
+
+          if (imageUrl) {
+            // Atualiza imediatamente
+            updateModalImage(imageUrl, imageAlt);
+
+            // Também atualiza quando o modal abrir (backup)
+            setTimeout(function () {
+              updateModalImage(imageUrl, imageAlt);
+            }, 200);
+          }
+        });
+
+        // Listener adicional para quando o modal abrir
+        document.addEventListener('modalOpen.SizeTableModal', function () {
+          var trigger = document.querySelector('.js-modal-open-size-table');
+          if (trigger && trigger.dataset.imageUrl) {
+            updateModalImage(trigger.dataset.imageUrl, trigger.dataset.imageAlt || 'Tabela de Medidas');
+          }
+        });
+      })();
+    </script>
+  {%- else -%}
+    <!-- Debug: Metafield encontrado mas URL da imagem não pôde ser gerada -->
+    <!-- Metafield type: {{ size_table_image.type }} -->
+    <!-- Metafield value: {{ size_table_image.value }} -->
+  {%- endif -%}
+{%- endif -%}

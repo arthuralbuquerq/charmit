@@ -1,0 +1,57 @@
+{% comment %}
+  Pagination "Load More" System
+  - Replaces traditional pagination with a "Load More" button
+  - Displays total products loaded vs total available
+  - Includes back to top button after scroll
+{% endcomment %}
+
+{%- if paginate.pages > 1 -%}
+  <div class="pagination-load-more" data-pagination>
+    <div class="pagination-load-more__info">
+      {%- liquid
+        assign calculated_count = paginate.current_offset | plus: paginate.page_size
+        if calculated_count > paginate.items
+          assign calculated_count = paginate.items
+        endif
+      -%}
+      <p class="pagination-load-more__count">
+        Exibindo 
+        <span class="pagination-load-more__current">{{ calculated_count }}</span> 
+        de 
+        <span class="pagination-load-more__total">{{ paginate.items }}</span> 
+        produtos
+      </p>
+    </div>
+
+    {%- if paginate.next -%}
+      <div class="pagination-load-more__actions">
+        <button 
+          type="button"
+          class="btn btn--primary btn--large pagination-load-more__btn"
+          data-load-more-btn
+          data-next-url="{{ paginate.next.url | replace: 'view=ajax', '' }}"
+        >
+          <span class="pagination-load-more__btn-text">Carregar mais produtos</span>
+          <span class="pagination-load-more__btn-loader" style="display: none;">Carregando...</span>
+        </button>
+      </div>
+    {%- else -%}
+      <div class="pagination-load-more__end">
+        <p>Você visualizou todos os produtos</p>
+      </div>
+    {%- endif -%}
+  </div>
+
+  {%- comment -%} Back to Top Button - Shows after scrolling {%- endcomment -%}
+  <button 
+    type="button" 
+    class="back-to-top" 
+    data-back-to-top
+    aria-label="Voltar ao topo"
+    style="display: none;"
+  >
+    <svg aria-hidden="true" focusable="false" role="presentation" class="icon icon-chevron-up" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+      <path d="M12 6L6 12M12 6L18 12M12 6L12 18" stroke="#ffffff" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+    </svg>
+  </button>
+{%- endif -%}

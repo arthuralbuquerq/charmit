@@ -1,0 +1,433 @@
+{%- comment -%}
+  Bundle Builder - Construtor de Kits Personalizados
+  Permite ao cliente montar seu próprio kit de acessório + charms
+  Fluxo em 4 etapas: Base → Charms → Adicionais → Revisar
+{%- endcomment -%}
+
+{%- liquid
+  assign base_collection = collections[section.settings.base_collection]
+  assign charms_collection = collections[section.settings.charms_collection]
+  assign additional_collection = collections[section.settings.additional_collection]
+-%}
+
+<div 
+  class="custom-bundle-builder" 
+  data-section-id="{{ section.id }}" 
+  data-bundle-builder
+  data-enable-progressive-discount="{{ section.settings.enable_progressive_discount }}"
+  data-discount-2-charms="{{ section.settings.discount_2_charms | default: 5 }}"
+  data-discount-3-charms="{{ section.settings.discount_3_charms | default: 10 }}"
+  data-discount-4-charms="{{ section.settings.discount_4_charms | default: 15 }}"
+  data-discount-5-charms="{{ section.settings.discount_5_charms | default: 0 }}"
+  data-discount-6-plus-charms="{{ section.settings.discount_6_plus_charms | default: 0 }}"
+  data-min-charms="{{ section.settings.min_charms }}"
+  data-max-charms="{{ section.settings.max_charms }}"
+  data-pix-discount="{{ settings.cart_pix_discount | default: 5 }}"
+>
+  <div class="page-width">
+    {%- if section.settings.title != blank -%}
+      <div class="custom-bundle-builder__header">
+        <h1 class="custom-bundle-builder__title">{{ section.settings.title }}</h1>
+        {%- if section.settings.subtitle != blank -%}
+          <p class="custom-bundle-builder__subtitle">{{ section.settings.subtitle }}</p>
+        {%- endif -%}
+      </div>
+    {%- endif -%}
+
+    {%- comment -%} Stepper Visual {%- endcomment -%}
+    <div class="custom-bundle-builder__stepper-wrapper">
+      {%- render 'custom-bundle-stepper', 
+        current_step: 1,
+        step1_label: section.settings.step1_label,
+        step2_label: section.settings.step2_label,
+        step3_label: section.settings.step3_label,
+        step4_label: section.settings.step4_label
+      -%}
+    </div>
+
+    <div class="custom-bundle-builder__container">
+      {%- comment -%} Steps Container (Coluna Principal - Produtos) {%- endcomment -%}
+      <div class="custom-bundle-builder__steps" data-bundle-steps>
+        {%- comment -%} Step 1: Escolher Base (Acessório) {%- endcomment -%}
+        <div class="custom-bundle-step is-active" data-step="1">
+          {%- render 'custom-bundle-step-base', 
+            collection: base_collection,
+            title: section.settings.step1_title,
+            description: section.settings.step1_description
+          -%}
+        </div>
+
+        {%- comment -%} Step 2: Escolher Charms {%- endcomment -%}
+        <div class="custom-bundle-step" data-step="2">
+          {%- render 'custom-bundle-step-charms',
+            collection: charms_collection,
+            title: section.settings.step2_title,
+            description: section.settings.step2_description,
+            min_charms: section.settings.min_charms,
+            max_charms: section.settings.max_charms
+          -%}
+        </div>
+
+        {%- comment -%} Step 3: Itens Adicionais (Opcional) {%- endcomment -%}
+        <div class="custom-bundle-step" data-step="3">
+          {%- render 'custom-bundle-step-additional',
+            collection: additional_collection,
+            title: section.settings.step3_title,
+            description: section.settings.step3_description
+          -%}
+        </div>
+
+        {%- comment -%} Step 4: Revisar e Adicionar {%- endcomment -%}
+        <div class="custom-bundle-step" data-step="4">
+          {%- render 'custom-bundle-step-review',
+            title: section.settings.step4_title
+          -%}
+        </div>
+      </div>
+
+      {%- comment -%} Preview em Tempo Real (Coluna Lateral) {%- endcomment -%}
+      <div class="custom-bundle-builder__preview-wrapper">
+        {%- render 'custom-bundle-preview' -%}
+        
+        {%- comment -%} Botões de ação do Step 1 (Base) {%- endcomment -%}
+        <div class="custom-bundle-step-actions" data-step-actions="1">
+          <button 
+            type="button" 
+            class="custom-bundle-step-base__next-btn"
+            data-step-next
+            disabled
+          >
+            Continuar para Charms
+            <svg width="20" height="20" viewBox="0 0 20 20" fill="none">
+              <path d="M7.5 5L12.5 10L7.5 15" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"></path>
+            </svg>
+          </button>
+        </div>
+
+        {%- comment -%} Botões de ação do Step 2 (Charms) {%- endcomment -%}
+        <div class="custom-bundle-step-actions" data-step-actions="2">
+          <button 
+            type="button" 
+            class="custom-bundle-step-charms__back-btn"
+            data-step-back
+          >
+            <svg width="20" height="20" viewBox="0 0 20 20" fill="none">
+              <path d="M12.5 5L7.5 10L12.5 15" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+            </svg>
+            Voltar
+          </button>
+          <button 
+            type="button" 
+            class="custom-bundle-step-charms__next-btn"
+            data-step-next
+          >
+            Continuar
+            <svg width="20" height="20" viewBox="0 0 20 20" fill="none">
+              <path d="M7.5 5L12.5 10L7.5 15" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+            </svg>
+          </button>
+        </div>
+
+        {%- comment -%} Botões de ação do Step 3 (Additional) {%- endcomment -%}
+        <div class="custom-bundle-step-actions" data-step-actions="3">
+          <div class="custom-bundle-step-additional__actions-row">
+            <button 
+              type="button" 
+              class="custom-bundle-step-additional__back-btn"
+              data-step-back
+            >
+              <svg width="20" height="20" viewBox="0 0 20 20" fill="none">
+                <path d="M12.5 5L7.5 10L12.5 15" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+              </svg>
+              Voltar
+            </button>
+            <button 
+              type="button" 
+              class="custom-bundle-step-additional__skip-btn"
+              data-step-skip
+            >
+              Pular este passo
+            </button>
+          </div>
+          <button 
+            type="button" 
+            class="custom-bundle-step-additional__next-btn"
+            data-step-next
+          >
+            Continuar
+            <svg width="20" height="20" viewBox="0 0 20 20" fill="none">
+              <path d="M7.5 5L12.5 10L7.5 15" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+            </svg>
+          </button>
+        </div>
+
+        {%- comment -%} Botões de ação do Step 4 (Review) {%- endcomment -%}
+        <div class="custom-bundle-step-actions" data-step-actions="4">
+          <button 
+            type="button" 
+            class="custom-bundle-step-review__back-btn"
+            data-step-back
+          >
+            <svg width="20" height="20" viewBox="0 0 20 20" fill="none">
+              <path d="M12.5 5L7.5 10L12.5 15" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+            </svg>
+            Voltar
+          </button>
+          <div class="custom-bundle-step-review__actions-group">
+            <button 
+              type="button" 
+              class="custom-bundle-step-review__share-btn"
+              data-share-bundle
+              title="Compartilhar kit"
+            >
+              <svg width="20" height="20" viewBox="0 0 20 20" fill="none">
+                <path d="M15 13C14.2125 13 13.5 13.3375 12.975 13.875L7.025 10.875C7.05 10.6 7.0625 10.3125 7.0625 10C7.0625 9.6875 7.05 9.4 7.025 9.125L12.975 6.125C13.5 6.6625 14.2125 7 15 7C16.375 7 17.5 5.875 17.5 4.5C17.5 3.125 16.375 2 15 2C13.625 2 12.5 3.125 12.5 4.5C12.5 4.8125 12.5125 5.1 12.5375 5.375L6.5875 8.375C6.0625 7.8375 5.35 7.5 4.5625 7.5C3.1875 7.5 2.0625 8.625 2.0625 10C2.0625 11.375 3.1875 12.5 4.5625 12.5C5.35 12.5 6.0625 12.1625 6.5875 11.625L12.5375 14.625C12.5125 14.9 12.5 15.1875 12.5 15.5C12.5 16.875 13.625 18 15 18C16.375 18 17.5 16.875 17.5 15.5C17.5 14.125 16.375 13 15 13Z" fill="currentColor"/>
+              </svg>
+              <span>Compartilhar</span>
+            </button>
+            <button 
+              type="button" 
+              class="custom-bundle-step-review__add-btn"
+              data-add-to-cart
+            >
+              <span class="custom-bundle-step-review__add-btn-text">Adicionar Kit ao Carrinho</span>
+              <span class="custom-bundle-step-review__add-btn-loading" style="display: none;">
+                <svg class="spinner" width="20" height="20" viewBox="0 0 20 20" fill="none">
+                  <circle cx="10" cy="10" r="8" stroke="currentColor" stroke-width="2" stroke-dasharray="50" stroke-dashoffset="25" stroke-linecap="round"/>
+                </svg>
+                Adicionando...
+              </span>
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+{%- comment -%} Incluir CSS {%- endcomment -%}
+{{ 'custom-bundle-builder.css' | asset_url | stylesheet_tag }}
+
+{%- comment -%} Incluir JavaScript {%- endcomment -%}
+<script src="{{ 'custom-bundle-builder.js' | asset_url }}" defer></script>
+
+{% schema %}
+{
+  "name": "Bundle Builder",
+  "class": "section-custom-bundle-builder",
+  "settings": [
+    {
+      "type": "text",
+      "id": "title",
+      "label": "Título Principal",
+      "default": "Monte Seu Kit Personalizado"
+    },
+    {
+      "type": "textarea",
+      "id": "subtitle",
+      "label": "Subtítulo",
+      "default": "Escolha seu acessório e seus charms favoritos para criar um kit único!"
+    },
+    {
+      "type": "header",
+      "content": "Step 1: Escolher Base"
+    },
+    {
+      "type": "collection",
+      "id": "base_collection",
+      "label": "Coleção de Acessórios",
+      "info": "Coleção com os acessórios disponíveis"
+    },
+    {
+      "type": "text",
+      "id": "step1_label",
+      "label": "Label do Step 1 (Stepper)",
+      "default": "Acessório",
+      "info": "Texto exibido no stepper visual"
+    },
+    {
+      "type": "text",
+      "id": "step1_title",
+      "label": "Título do Step 1",
+      "default": "Escolha seu Acessório"
+    },
+    {
+      "type": "textarea",
+      "id": "step1_description",
+      "label": "Descrição do Step 1",
+      "default": "Selecione o modelo"
+    },
+    {
+      "type": "header",
+      "content": "Step 2: Escolher Charms"
+    },
+    {
+      "type": "collection",
+      "id": "charms_collection",
+      "label": "Coleção de Charms",
+      "info": "Coleção com os charms disponíveis"
+    },
+    {
+      "type": "text",
+      "id": "step2_label",
+      "label": "Label do Step 2 (Stepper)",
+      "default": "Charms",
+      "info": "Texto exibido no stepper visual"
+    },
+    {
+      "type": "text",
+      "id": "step2_title",
+      "label": "Título do Step 2",
+      "default": "Escolha seus Charms"
+    },
+    {
+      "type": "textarea",
+      "id": "step2_description",
+      "label": "Descrição do Step 2",
+      "default": "Selecione quantos charms quiser para personalizar seu kit"
+    },
+    {
+      "type": "range",
+      "id": "min_charms",
+      "min": 0,
+      "max": 10,
+      "step": 1,
+      "label": "Mínimo de Charms",
+      "default": 0,
+      "info": "0 = sem mínimo obrigatório"
+    },
+    {
+      "type": "range",
+      "id": "max_charms",
+      "min": 0,
+      "max": 50,
+      "step": 1,
+      "label": "Máximo de Charms",
+      "default": 0,
+      "info": "0 = sem limite máximo"
+    },
+    {
+      "type": "header",
+      "content": "Step 3: Itens Adicionais"
+    },
+    {
+      "type": "collection",
+      "id": "additional_collection",
+      "label": "Coleção de Itens Adicionais",
+      "info": "Produtos complementares (opcional)"
+    },
+    {
+      "type": "text",
+      "id": "step3_label",
+      "label": "Label do Step 3 (Stepper)",
+      "default": "Faça + a sua cara",
+      "info": "Texto exibido no stepper visual"
+    },
+    {
+      "type": "text",
+      "id": "step3_title",
+      "label": "Título do Step 3",
+      "default": "Itens Adicionais"
+    },
+    {
+      "type": "textarea",
+      "id": "step3_description",
+      "label": "Descrição do Step 3",
+      "default": "Adicione produtos complementares ao seu kit (opcional)"
+    },
+    {
+      "type": "header",
+      "content": "Step 4: Revisar"
+    },
+    {
+      "type": "text",
+      "id": "step4_label",
+      "label": "Label do Step 4 (Stepper)",
+      "default": "Revisar",
+      "info": "Texto exibido no stepper visual"
+    },
+    {
+      "type": "text",
+      "id": "step4_title",
+      "label": "Título do Step 4",
+      "default": "Revise seu Kit"
+    },
+    {
+      "type": "header",
+      "content": "Descontos Progressivos"
+    },
+    {
+      "type": "checkbox",
+      "id": "enable_progressive_discount",
+      "label": "Ativar Desconto Progressivo",
+      "default": true,
+      "info": "Desconto aumenta conforme mais charms são adicionados"
+    },
+    {
+      "type": "paragraph",
+      "content": "Configure os descontos por quantidade de charms. Use 0 para desabilitar um nível."
+    },
+    {
+      "type": "range",
+      "id": "discount_2_charms",
+      "min": 0,
+      "max": 50,
+      "step": 1,
+      "unit": "%",
+      "label": "Desconto para 2 charms",
+      "default": 5,
+      "info": "Desconto quando o cliente seleciona 2 charms"
+    },
+    {
+      "type": "range",
+      "id": "discount_3_charms",
+      "min": 0,
+      "max": 50,
+      "step": 1,
+      "unit": "%",
+      "label": "Desconto para 3 charms",
+      "default": 10,
+      "info": "Desconto quando o cliente seleciona 3 charms"
+    },
+    {
+      "type": "range",
+      "id": "discount_4_charms",
+      "min": 0,
+      "max": 50,
+      "step": 1,
+      "unit": "%",
+      "label": "Desconto para 4+ charms",
+      "default": 15,
+      "info": "Desconto quando o cliente seleciona 4 ou mais charms"
+    },
+    {
+      "type": "range",
+      "id": "discount_5_charms",
+      "min": 0,
+      "max": 50,
+      "step": 1,
+      "unit": "%",
+      "label": "Desconto para 5+ charms (opcional)",
+      "default": 0,
+      "info": "Desconto adicional para 5 ou mais charms (0 = usar desconto de 4+)"
+    },
+    {
+      "type": "range",
+      "id": "discount_6_plus_charms",
+      "min": 0,
+      "max": 50,
+      "step": 1,
+      "unit": "%",
+      "label": "Desconto para 6+ charms (opcional)",
+      "default": 0,
+      "info": "Desconto adicional para 6 ou mais charms (0 = usar desconto anterior)"
+    }
+  ],
+  "presets": [
+    {
+      "name": "Bundle Builder",
+      "category": "Produtos"
+    }
+  ]
+}
+{% endschema %}

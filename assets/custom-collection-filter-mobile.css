@@ -1,0 +1,115 @@
+/* Custom styles para reorganizar layout mobile dos filtros */
+
+@media only screen and (max-width: 768px) {
+  /* Container principal - coluna para organizar elementos */
+  .collection-filter__inner {
+    display: flex !important;
+    flex-direction: column;
+    align-items: stretch;
+    gap: 0;
+  }
+
+  /* Organizar coluna (grid view buttons) - ficar em cima */
+  .collection-filter__item--right {
+    order: 1;
+    flex: 1 1 100%;
+    padding-left: 0;
+    justify-content: end;
+    padding: 12px 0;
+  }
+
+  .collection-filter__item--right .inline-list {
+    margin-right: 0;
+    justify-content: center;
+  }
+
+  /* Container com filtros e sort lado a lado (ROW) */
+  .collection-filter__item--dynamic-filters {
+    order: 2;
+    flex: 1 1 100%;
+    display: flex !important;
+    flex-direction: row !important;
+    align-items: stretch;
+    gap: 12px;
+    flex-wrap: nowrap;
+    width: 100%;
+  }
+
+  /* Botão de filtros (modal) - esquerda */
+  .collection-filter__item--dynamic-filters .collection-dynamic-filters__mobile-trigger {
+    width: fit-content;
+    margin-bottom: 0 !important;
+    margin-right: 12px;
+    min-width: auto;
+    white-space: nowrap;
+    padding: 10px 16px;
+    height: 40px;
+    min-height: 40px;
+    display: flex !important;
+    align-items: center;
+    justify-content: center;
+    box-sizing: border-box;
+    flex-shrink: 0;
+  }
+
+  /* Wrapper do sort - direita */
+  .collection-filter__item--dynamic-filters .product-grid-header__sort-and-results-wrapper {
+    flex: 1 1 0;
+    min-width: 0;
+    max-width: 100%;
+    display: flex !important;
+    flex-direction: row !important;
+    align-items: stretch;
+    visibility: visible !important;
+    opacity: 1 !important;
+    overflow: hidden;
+  }
+
+  /* Sort select dentro do wrapper */
+  .collection-filter__item--dynamic-filters .product-grid-header__sort-and-results-wrapper .sort-options {
+    width: 100% !important;
+    max-width: 100%;
+    display: flex !important;
+    height: 100%;
+    visibility: visible !important;
+    opacity: 1 !important;
+    min-width: 0;
+  }
+
+  .collection-filter__item--dynamic-filters .product-grid-header__sort-and-results-wrapper #SortByFacetField {
+    width: 100% !important;
+    max-width: 100%;
+    display: flex !important;
+    height: 100%;
+    visibility: visible !important;
+    opacity: 1 !important;
+    min-width: 0;
+  }
+
+  .collection-filter__item--dynamic-filters .product-grid-header__sort-and-results-wrapper #SortByFacetField form {
+    width: 100% !important;
+    max-width: 100%;
+    display: flex !important;
+    height: 100%;
+    min-width: 0;
+  }
+
+  .collection-filter__item--dynamic-filters .product-grid-header__sort-and-results-wrapper #SortBy,
+  .collection-filter__item--dynamic-filters .product-grid-header__sort-and-results-wrapper .filter-group__select {
+    width: 100% !important;
+    min-width: 0 !important;
+    max-width: 100%;
+    flex: 1 1 auto;
+    height: 40px;
+    min-height: 40px;
+    box-sizing: border-box;
+    display: block !important;
+    visibility: visible !important;
+    opacity: 1 !important;
+  }
+
+  /* Contador de resultados - manter no final se necessário */
+  .collection-filter__item--count {
+    order: 3;
+  }
+}

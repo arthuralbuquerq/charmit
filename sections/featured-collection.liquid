@@ -1,0 +1,229 @@
+{%- liquid
+  assign collection = collections[section.settings.home_featured_products]
+  assign product_limit = section.settings.count | plus: 1
+  if section.settings.mobile_scrollable
+    assign product_limit = section.settings.count
+  endif
+-%}
+
+{%- if section.settings.divider -%}<div class="section--divider">{%- endif -%}
+
+<div
+  id="CollectionSection-{{ section.id }}"
+  class="featured-collection"
+  data-section-id="{{ section.id }}"
+  data-section-type="collection-template">
+  {%- if section.settings.title != blank -%}
+    <div class="page-width">
+      <div class="section-header{% if section.settings.view_all %} section-header--with-link{% endif %}">
+        <h2 class="section-header__title">
+          {{ section.settings.title }}
+        </h2>
+        {%- if section.settings.view_all -%}
+          <a href="{{ collections[section.settings.home_featured_products].url }}" class="section-header__link">{{ 'collections.general.all_of_collection' | t }}</a>
+        {%- endif -%}
+      </div>
+    </div>
+  {%- endif -%}
+
+  <div class="featured-collection__main  page-width{% if section.settings.mobile_scrollable %} page-width--flush-small{% endif %}">
+    <div
+    {% unless section.settings.slider_mode %}
+      class="new-grid product-grid{% if section.settings.mobile_scrollable %} scrollable-grid--small{% endif %}"
+    {% endunless %}
+    {% if section.settings.slider_mode %}
+      class="product-grid__slider"
+      data-flickity='{ "cellAlign": "left", "contain": true , "pageDots": false, "wrapAround": true }'
+    {% endif %}
+      data-view="{% if section.settings.mobile_scrollable %}scrollable-5{% else %}xsmall{% endif %}">
+      {%- if section.settings.home_featured_products == blank or collections[section.settings.home_featured_products].empty? or collections[section.settings.home_featured_products].products_count == 0 -%}
+
+        {%- liquid
+          for i in (1..product_limit)
+            unless section.settings.mobile_scrollable
+              assign item_classes = ''
+              if forloop.index > section.settings.count
+                assign item_classes = 'hide'
+                assign mod = forloop.index | modulo: 2
+                if mod == 0
+                  assign item_classes = 'medium-up--hide'
+                endif
+              endif
+            endunless
+            render 'onboarding-product-grid-item', i: i, classes: item_classes
+          endfor
+        -%}
+
+      {%- else -%}
+
+        {%- liquid
+          for product in collections[section.settings.home_featured_products].products limit: product_limit
+            assign item_classes = ''
+            unless section.settings.mobile_scrollable
+              if forloop.index > section.settings.count
+                assign item_classes = 'hide'
+                assign mod = forloop.index | modulo: 2
+                if mod == 0
+                  assign item_classes = 'medium-up--hide'
+                endif
+              endif
+            endunless
+
+            render 'product-grid-item', product: product, collection: collection, classes: item_classes
+
+            unless section.settings.slider_mode
+              if settings.quick_shop_enable
+                render 'quick-shop-modal', product: product
+              endif
+            endunless
+          endfor
+        -%}
+
+      {%- endif -%}
+    </div>
+  </div>
+
+
+  {% if section.settings.add_all %}
+    <div class="featured-collection__add-all">
+      <button class="btn js-quick-add-btn" section-id="{{ section.id }}">{{ section.settings.add_all_text }}</button>
+    </div>
+  {% endif %}
+
+    <div  id="CollectionSectionHidden-{{ section.id }}" style="display: none;">
+        {%- liquid
+          for product in collections[section.settings.home_featured_products].products limit: 5
+            if product.available
+              assign item_classes = ''
+              unless section.settings.mobile_scrollable
+                if forloop.index > section.settings.count
+                  assign item_classes = 'hide'
+                  assign mod = forloop.index | modulo: 2
+                  if mod == 0
+                    assign item_classes = 'medium-up--hide'
+                  endif
+                endif
+              endunless
+
+              render 'product-grid-item', product: product, collection: collection, classes: item_classes
+            endif
+          endfor
+        -%}
+  </div>
+
+</div>
+
+
+
+{%- if section.settings.divider -%}</div>{%- endif -%}
+
+  <script>
+   // Fix issue:  Slider height is increasing when scroll down and up
+    setTimeout(() => {
+      const screenWidth = screen.width;
+      if (screenWidth < 769) {
+          const currentCollectionViewport = document.querySelector("#CollectionSection-{{ section.id }} .product-grid__slider .flickity-viewport");
+          currentCollectionStyle = window.getComputedStyle(currentCollectionViewport);
+          currentCollectionHeight = currentCollectionStyle.getPropertyValue('height');
+          const currentCollectionSlider = document.querySelector("#CollectionSection-{{ section.id }} .product-grid__slider.flickity-enabled");
+          currentCollectionSlider.style.height = currentCollectionHeight
+          currentCollectionViewport.classList.add('loaded')
+      }
+    }, 1000)
+    /* Fix issue:  Slider height is increasing when scroll down and up */
+  </script>
+
+<style>
+  @media only screen and (min-width:1025px){
+    #CollectionSection-{{ section.id }} .product-grid__slider .grid-product.grid-item {
+      width: calc(100% / {{section.settings.slider_count}});
+    }
+  }
+  /* Fix issue:  Slider height is increasing when scroll down and up */
+  @media only screen and (max-width:768px){
+    #CollectionSection-{{ section.id }} .product-grid__slider .flickity-viewport.loaded {
+      height: 100%!important;
+    }
+  }
+  /* Fix issue:  Slider height is increasing when scroll down and up */
+</style>
+
+{% schema %}
+{
+  "name": "t:sections.featured-collection.name",
+  "class": "index-section",
+  "settings": [
+    {
+      "type": "text",
+      "id": "title",
+      "label": "t:sections.featured-collection.settings.title.label",
+      "default": "Featured collection"
+    },
+    {
+      "type": "collection",
+      "id": "home_featured_products",
+      "label": "t:sections.featured-collection.settings.home_featured_products.label"
+    },
+    {
+      "type": "range",
+      "id": "count",
+      "label": "t:sections.featured-collection.settings.count.label",
+      "default": 5,
+      "min": 4,
+      "max": 20,
+      "step": 1
+    },
+    {
+      "type": "checkbox",
+      "id": "mobile_scrollable",
+      "label": "t:sections.featured-collection.settings.mobile_scrollable.label",
+      "default": true
+    },
+    {
+      "type": "checkbox",
+      "id": "view_all",
+      "label": "t:sections.featured-collection.settings.view_all.label",
+      "default": true
+    },
+    {
+      "type": "checkbox",
+      "id": "add_all",
+      "label": "Show Add all button",
+      "default": false
+    },
+    {
+      "type": "text",
+      "id": "add_all_text",
+      "label": "Add all button text",
+      "default": "Add all"
+    },
+    {
+      "type": "checkbox",
+      "id": "slider_mode",
+      "label": "Slider Mode",
+      "default": false
+    },
+    {
+      "type": "range",
+      "id": "slider_count",
+      "label": "Slide count",
+      "default": 5,
+      "min": 2,
+      "max": 15,
+      "step": 1
+    },
+    {
+      "type": "checkbox",
+      "id": "divider",
+      "label": "t:sections.featured-collection.settings.divider.label",
+      "default": false
+    }
+  ],
+  "presets": [
+    {
+      "name": "t:sections.featured-collection.presets.featured_collection.name"
+    }
+  ],
+  "blocks": []
+}
+{% endschema %}
